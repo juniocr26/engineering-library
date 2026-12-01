@@ -478,7 +478,6 @@ A: fontes de implementação atual e B: padrões documentais amostrados. Links s
 - [docs/engineering-library/en/env/configuration-contract.md](../../../../docs/engineering-library/en/env/configuration-contract.md) — `configuration pattern`.
 - [docs/engineering-library/en/guides/documentation-validator.md](../../../../docs/engineering-library/en/guides/documentation-validator.md) — `validator scope`.
 - [docs/engineering-library/en/testing/documentation.md](../../../../docs/engineering-library/en/testing/documentation.md) — `dated verification limits`.
-- [docs/go-image-optimizer/en/adr/001-native-image-codecs.md](../../../../docs/go-image-optimizer/en/adr/001-native-image-codecs.md) — `recurring ADR structure`.
 
 <!-- reading-section: standard-inventory -->
 ## 19. Apêndice: inventário Markdown completo

@@ -14,4 +14,6 @@
 
 - [2026-11-04: documentation modernization / modernização documental](documentation-modernization-2026-11-04.md)
 
+- [Revisão histórica da documentação VivaBem](vivabem-documentation-review.md)
+
 - [Operação, publicação no filesystem e recuperação](runtime-and-recovery.md)
