@@ -1,8 +1,8 @@
 # Engineering Library frontend
 
-Private Engineering Library component belonging to Viva Bem, maintained in this private repository for authorized internal use. See the [repository overview](../README.md) for access and confidentiality boundaries.
+Engineering Library is intended to become an open-source project, but the current root `LICENSE` is a restrictive proprietary notice marked as a reviewable, legally unvalidated draft. This component is not yet licensed for open-source use or redistribution. See the [repository overview](../README.md) for contribution and third-party material boundaries.
 
-Componente privado da Engineering Library pertencente à Viva Bem, mantido neste repositório privado para uso interno autorizado. Consulte a [visão geral do repositório](../README.pt-BR.md) para os limites de acesso e confidencialidade.
+Engineering Library pretende se tornar um projeto de código aberto, mas o `LICENSE` raiz atual é um aviso proprietário restritivo, identificado como rascunho sujeito a revisão e sem validação jurídica. Este componente ainda não está licenciado para uso ou redistribuição como código aberto. Consulte a [visão geral do repositório](../README.pt-BR.md) para os limites de contribuição e materiais de terceiros.
 
 Next.js App Router with TypeScript, a bilingual antique-book catalog and an internal Markdown reader. Shared browser-measured pagination and page turning support desktop spreads and mobile single pages. Reader panels provide project search, chapters and shared PostgreSQL bookmarks, highlights and notes via the same-origin Rails proxy.
 

@@ -1,10 +1,12 @@
 # Engineering Library
 
-> Aplicação privada da Viva Bem para uso interno autorizado. Preserve a confidencialidade do código e da documentação interna.
+> Engineering Library pretende se tornar um projeto de código aberto. O `LICENSE` raiz atual é um aviso proprietário restritivo, identificado como rascunho sujeito a revisão e sem validação jurídica; portanto, este repositório ainda não está licenciado para uso, modificação ou redistribuição como código aberto.
 
 [Índice do projeto](index.md) · [English](../en/README.md) · [Visão do repositório](../../../README.pt-BR.md)
 
 A aplicação fornece catálogo Rails/PostgreSQL e anotações compartilhadas, leitor bilíngue Next.js e rascunhos Ollama locais. Markdown contém os capítulos; o banco contém metadados e notas/destaques/marcadores compartilhados. O adapter adquire código cadastrado e verifica a publicação na documentação original.
+
+Ainda são necessárias a aprovação do proprietário para uma licença de código aberto e a revisão dos direitos de terceiros. Não interprete a intenção do projeto como concessão de licença. Consulte a [visão geral do repositório](../../../README.pt-BR.md) para os limites atuais de contribuição e redistribuição.
 
 <!-- reading-section: README-1 -->
 ## Ordem de leitura

@@ -1,6 +1,6 @@
 # Engineering Library API
 
-Private Viva Bem component for authorized internal use. / Componente privado da Viva Bem para uso interno autorizado.
+Engineering Library is intended to become an open-source project, but the current root `LICENSE` is a restrictive proprietary notice marked as a reviewable, legally unvalidated draft. This component is not yet licensed for open-source use or redistribution. / Engineering Library pretende se tornar um projeto de código aberto, mas o `LICENSE` raiz atual é um aviso proprietário restritivo, identificado como rascunho sujeito a revisão e sem validação jurídica. Este componente ainda não está licenciado para uso ou redistribuição como código aberto.
 
 ## English
 

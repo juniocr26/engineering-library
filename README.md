@@ -1,8 +1,18 @@
 # Engineering Library
 
-> Private software project belonging to Viva Bem, maintained in a private repository for authorized internal use. Do not publicly disclose source code, internal documentation or project-specific information without authorization.
+> Engineering Library is an open-source initiative for software engineering education, technical knowledge sharing and evidence-based, AI-assisted documentation. Its open-source release is not yet legally cleared: the current root `LICENSE` is a restrictive proprietary notice, not an open-source license, and is itself marked as a reviewable, legally unvalidated draft.
 
 [English documentation](docs/engineering-library/en/index.md) · [Português brasileiro](README.pt-BR.md)
+
+## Open-source status and contributions
+
+The project aims to support study, use, modification, redistribution and community contributions. Those goals do not override the current root `LICENSE`: until the owner approves a replacement and confirms ownership and third-party rights, do not treat project code or documentation as available under an open-source license. No license badge or grant is implied here.
+
+The project combines software engineering education, technical knowledge sharing, a Rails/PostgreSQL backend, a Next.js/TypeScript frontend, local AI agents, MakeDocs, source analysis, agent orchestration, context management, model evaluation and reproducible experimentation. Some workflows remain experimental; generated documentation is a draft requiring factual and bilingual review. Inference, prompting, knowledge enrichment, evaluation and agent improvements are not neural fine-tuning. The repository does not establish that model weights or adapters have been fine-tuned.
+
+Contribution and review policies have not yet been formalized in a `CONTRIBUTING.md`. Where the repository's issue and pull-request features are available, use them to report reproducible bugs or propose scoped changes; do not assume a review timeline or acceptance. Include relevant evidence and validation, keep English and Brazilian Portuguese documentation aligned, and record research model/tag, license, configuration, data provenance, evaluation method and checksums. Preserve third-party notices and restrictions. Do not submit credentials, personal or production data, confidential source code, or material without redistribution permission. External artifacts and generated text containing third-party material are not relicensed by the project root license.
+
+Before any public release, each dependency, source excerpt, dataset, model, checkpoint, asset and generated document must be reviewed under its own applicable terms. Publicly accessible weights are not necessarily open-source, and the project's intended open-source status does not authorize redistribution of third-party material.
 
 ## Current implementation
 
@@ -48,4 +58,4 @@ Expected sequence: register → generate → update → remove registration → 
 - [Technical FAQ](docs/engineering-library/en/faq/index.md)
 - [Reader and approved source references](docs/engineering-library/en/guides/book-frontend.md)
 
-Current source review: 2026-11-26, implementation baseline `246f58be`. Dated audits and validation reports remain historical evidence. This documentation consolidation did not execute generation, training, database preparation or a new lifecycle acceptance test. The private repository identity and existing agent/recovery artifacts are preserved.
+Current source review: 2026-11-26, implementation baseline `246f58be`. Dated audits and validation reports remain historical evidence. This documentation consolidation did not execute generation, training, database preparation or a new lifecycle acceptance test. Historical private-repository references and existing agent/recovery artifacts are preserved.
