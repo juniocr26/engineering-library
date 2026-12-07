@@ -1,0 +1,77 @@
+{
+  "at": "2026-11-27T20:56:27.839365+00:00",
+  "controls": {
+    "go_rune": {
+      "source": "func sample(value int) rune {\n if value == 0 { return 'a' }\n return 'b'\n}\n",
+      "current_derived_cases": {
+        "profile": "closed integer/string branch expressions, illustrative static cases only",
+        "source_sha256": "5af777d8ff713a7db457fdeaeafeaccf665998c4c2f454009e007f980a218239",
+        "parameters": [
+          "value"
+        ],
+        "guard": "value == 0",
+        "cases": [
+          {
+            "inputs": {
+              "value": -2
+            },
+            "returns": "b"
+          },
+          {
+            "inputs": {
+              "value": 0
+            },
+            "returns": "a"
+          },
+          {
+            "inputs": {
+              "value": 2
+            },
+            "returns": "b"
+          }
+        ],
+        "source_executed": false,
+        "limits": "No decorators, calls, mutation, loops, overloads or runtime/type/name-binding certification. All numeric literals and arithmetic intermediates are restricted to signed 8-bit bounds; native string escapes are excluded."
+      }
+    },
+    "javascript_coercion": {
+      "source": "function sample(value) {\n if (value == \"0\") { return \"empty\"; }\n return \"scaled\";\n}\n",
+      "current_derived_cases": {
+        "profile": "closed integer/string branch expressions, illustrative static cases only",
+        "source_sha256": "b4ae682318ff1530ca58a6576d177ea0518cd0ea8ebc375cf38f7fb37ebe7486",
+        "parameters": [
+          "value"
+        ],
+        "guard": "value == '0'",
+        "cases": [
+          {
+            "inputs": {
+              "value": -2
+            },
+            "returns": "scaled"
+          },
+          {
+            "inputs": {
+              "value": 0
+            },
+            "returns": "scaled"
+          },
+          {
+            "inputs": {
+              "value": 2
+            },
+            "returns": "scaled"
+          }
+        ],
+        "source_executed": false,
+        "limits": "No decorators, calls, mutation, loops, overloads or runtime/type/name-binding certification. All numeric literals and arithmetic intermediates are restricted to signed 8-bit bounds; native string escapes are excluded."
+      }
+    }
+  },
+  "confirmed_limitations": [
+    "Go rune literals have integer code-point values, not Python string values. This native literal class must be excluded or analyzed natively.",
+    "JavaScript loose equality coerces types; Python equality of an integer and string cannot certify it. Mixed-type comparisons must be excluded from the closed profile."
+  ],
+  "action": "Pending conservative profile hardening after current frozen integrated controls. Current Go/Python/Rust fixture profiles use double-quoted strings and homogeneous integer comparisons, so these two cases do not affect their inputs.",
+  "source_executed": false
+}

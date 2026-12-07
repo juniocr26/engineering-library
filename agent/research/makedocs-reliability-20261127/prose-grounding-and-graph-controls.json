@@ -1,0 +1,21 @@
+{
+  "at": "2026-11-27T20:52:55.935618+00:00",
+  "command": [
+    "docker",
+    "compose",
+    "exec",
+    "-T",
+    "backend",
+    "bundle",
+    "exec",
+    "ruby",
+    "-Ilib",
+    "-rjson",
+    "-"
+  ],
+  "temporary_control_source": "require 'documentation/command'\nc=Documentation::Command.new\nraise 'dangling sentence admitted' if c.send(:safe_paragraph?, 'The `label` function is not', 500) && 'The `label` function is not'.match?(/[.!?]\\z/)\nraise 'concrete grounding lost' unless c.send(:first_generation_grounded?, 'The `f` function increments `x`.', 'def f(x): return x + 1')\nraise 'generic paragraph admitted' if c.send(:first_generation_grounded?, 'The project provides useful guarantees for different environments.', 'def f(x): return x + 1')\nunit = ->(name, first, calls) { { 'name'=>name,'first'=>first,'lexical_calls'=>calls.map{|n|{'name'=>n}} } }\nc.instance_variable_set(:@project_structure, {'files'=>{'a.go'=>{'functions'=>[unit.call('main',1,['helper']),unit.call('helper',4,[])]},'b.go'=>{'functions'=>[unit.call('main',2,['other']),unit.call('other',5,[])]}}})\nrecord={'topic'=>{'id'=>'architecture/execution-flow','title_en'=>'Architecture'},'candidate'=>{'en'=>'Source-backed control.'},'source_cards'=>{}}\ntext=c.send(:first_generation_document,record,'en')\n%w[a.go:1:main a.go:4:helper b.go:2:main b.go:5:other].each{|node|raise 'graph node conflation' unless text.include?(node)}\nputs JSON.generate(complete_prose_guard:true,concrete_grounding:true,generic_prose_rejected:true,graph_nodes_file_qualified:true,source_executed:false)\n",
+  "exit_code": 0,
+  "stdout": "{\"complete_prose_guard\":true,\"concrete_grounding\":true,\"generic_prose_rejected\":true,\"graph_nodes_file_qualified\":true,\"source_executed\":false}\n",
+  "stderr": "",
+  "actual_Ollama_acceptance": false
+}

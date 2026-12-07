@@ -1,0 +1,35 @@
+{
+  "recorded_at": "2026-11-29T22:50:08.272253+00:00",
+  "checks": [
+    {
+      "command": "git diff --check",
+      "exit_code": 0
+    },
+    {
+      "command": "python3 ast.parse(agent/recovery/bootstrap.py)",
+      "exit_code": 0
+    },
+    {
+      "command": "docker compose exec -T backend bundle exec ruby -c lib/documentation/command.rb",
+      "exit_code": 0,
+      "stdout": "Syntax OK"
+    },
+    {
+      "command": "docker compose exec -T backend bundle exec ruby -c lib/documentation/first_generation.rb",
+      "exit_code": 0,
+      "stdout": "Syntax OK"
+    },
+    {
+      "command": "curl --max-time20 http://127.0.0.1:3098/",
+      "exit_code": 0,
+      "http_status": 200
+    },
+    {
+      "command": "curl --max-time20 http://127.0.0.1:3099/",
+      "exit_code": 0,
+      "http_status": 200
+    }
+  ],
+  "permanent_tests_added": false,
+  "frontend_or_database_schema_changes": false
+}

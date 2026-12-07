@@ -1,0 +1,21 @@
+{
+  "command": [
+    "docker",
+    "compose",
+    "exec",
+    "-T",
+    "backend",
+    "bundle",
+    "exec",
+    "ruby",
+    "-Ilib",
+    "-rjson",
+    "-"
+  ],
+  "temporary_control_source": "require 'documentation/command'\nc=Documentation::Command.new\nresults={}\n{'python'=>'py','rust'=>'rs'}.each do |language,ext|\n files={\"main.#{ext}\"=>File.read(\"storage/makedocs/validation-sources/validation-#{language}-r1/main.#{ext}\")}\n out,err,status=Open3.capture3('python3','lib/documentation/project_structure.py',stdin_data:JSON.generate(files));raise err unless status.success?\n c.instance_variable_set(:@project_structure,JSON.parse(out));cards=c.send(:first_generation_cards,files)\n covered=cards.values.flat_map{|card|(card['first']..card['last']).to_a}.uniq.sort\n required=files.values.first.lines.each_with_index.filter_map{|line,i| i+1 unless line.strip.empty?}\n raise 'nonblank source coverage gap' unless (required-covered).empty?\n results[language]={cards:cards.transform_values{|v|v.slice('first','last','symbol','scope')},all_nonblank_physical_lines_covered:true}\nend\nputs JSON.generate(results)\n",
+  "exit_code": 0,
+  "stdout": "{\"python\":{\"cards\":{\"S1\":{\"first\":1,\"last\":4,\"symbol\":\"scale\",\"scope\":\"complete parsed definition\"},\"S2\":{\"first\":6,\"last\":9,\"symbol\":\"describe\",\"scope\":\"complete parsed definition\"},\"S3\":{\"first\":11,\"last\":13,\"symbol\":\"main\",\"scope\":\"complete parsed definition\"},\"S4\":{\"first\":14,\"last\":16,\"symbol\":\"module context\",\"scope\":\"physical module context; not a parsed complete definition\"}},\"all_nonblank_physical_lines_covered\":true},\"rust\":{\"cards\":{\"S1\":{\"first\":1,\"last\":4,\"symbol\":\"scale\",\"scope\":\"complete parsed definition\"},\"S2\":{\"first\":5,\"last\":8,\"symbol\":\"label\",\"scope\":\"complete parsed definition\"},\"S3\":{\"first\":9,\"last\":12,\"symbol\":\"main\",\"scope\":\"complete parsed definition\"}},\"all_nonblank_physical_lines_covered\":true}}\n",
+  "stderr": "",
+  "correction": "Previous assertion counted intentionally omitted blank-only gaps as missing source. All nonblank lines must be covered. Original failed assertion preserved.",
+  "source_executed": false
+}

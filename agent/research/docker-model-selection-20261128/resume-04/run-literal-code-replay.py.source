@@ -1,0 +1,24 @@
+import sys,subprocess,json,datetime,time
+from pathlib import Path
+p=Path('agent/research/docker-model-selection-20261128/resume-04');name,case=sys.argv[1:3]
+f=p/(name+'-pipeline.ndjson')
+if f.exists():raise SystemExit('Refuse duplicate run')
+command=['docker','compose','exec','-T','-e','DOCS_MODEL=qwen2.5-coder:7b','-e','EVAL_CASE='+case,'-e','EVAL_RUN='+name,'backend','bundle','exec','ruby','/agent/research/docker-model-selection-20261128/resume-04/literal-code-replay.rb.source']
+if len(sys.argv)>3:
+ command[4:4]=['-e','DOCS_MODEL_THREADS='+sys.argv[3]]
+started=datetime.datetime.now(datetime.timezone.utc).isoformat();monitor=subprocess.Popen(['python3',str(p/'el-cont-monitor04.py.source'),name],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
+with f.open('x') as output,(p/(name+'-stderr.txt')).open('x') as errors:
+ try:
+  result=subprocess.run(command,stdout=output,stderr=errors,timeout=1800)
+ except subprocess.TimeoutExpired:
+  stop_script='target=ARGV.fetch(0); Dir.glob("/proc/[0-9]*/environ").each { |f| begin; next unless File.binread(f).split("\\0").include?("EVAL_RUN="+target); Process.kill("TERM",f.split("/")[2].to_i); rescue Errno::ENOENT, Errno::EACCES, Errno::ESRCH; end }'
+  subprocess.run(['docker','compose','exec','-T','backend','ruby','-e',stop_script,name],capture_output=True,text=True,timeout=30)
+  result=subprocess.CompletedProcess(command,124)
+  output.write(json.dumps({'event':'campaign_unit_error','error':'bounded1800second unit deadline; matching temporary caller terminated; no factual verdict'})+'\n')
+  output.flush()
+if not any(x in f.read_text() for x in ['"event":"campaign_unit_result"','"event":"campaign_unit_error"']):
+ with f.open('a') as output:output.write(json.dumps({'event':'campaign_unit_error','error':'driver exited before terminal result','exit_code':result.returncode})+'\n')
+try:out,err=monitor.communicate(timeout=40)
+except subprocess.TimeoutExpired:monitor.terminate();out,err=monitor.communicate()
+receipt={'started_at':started,'finished_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'command':command,'exit_code':result.returncode,'monitor_stdout':out,'monitor_stderr':err}
+(p/(name+'-execution.json')).write_text(json.dumps(receipt,indent=2)+'\n');print(json.dumps(receipt))

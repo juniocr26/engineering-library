@@ -1,0 +1,40 @@
+{
+  "model": "qwen3.5:4b",
+  "stream": false,
+  "keep_alive": 0,
+  "format": {
+    "type": "object",
+    "properties": {
+      "en": {
+        "type": "string"
+      },
+      "pt_br": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "en",
+      "pt_br"
+    ],
+    "additionalProperties": false
+  },
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_ctx": 4096,
+    "num_batch": 32,
+    "num_thread": 2,
+    "num_predict": 700
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "Use only supplied source evidence. Return schema JSON with complete equivalent English and Brazilian Portuguese technical explanations. Preserve identifiers and literal values. Do not invent input types, verification or units."
+    },
+    {
+      "role": "user",
+      "content": "Source S1 sample.py:\ndef choose(value, save):\n    if value is None:\n        return 7\n    return save(value)\n\ndelay = lookup('JOB_DELAY')\n\nExplain both arguments, both branches, literal 7, caller/callee relationship, error-handling boundaries, and why JOB_DELAY unit/default/empty behavior are unknown. Cite S1 in both languages."
+    }
+  ],
+  "think": false
+}

@@ -1,0 +1,32 @@
+import json,subprocess,hashlib,datetime,sys,os
+from pathlib import Path
+sys.path.insert(0,'agent/recovery');import bootstrap
+p=Path('agent/research/docker-model-selection-20261128/resume-03');name='phi4-mini:3.8b-q4_K_M';store=Path('ollama/models');manifest_rel='manifests/registry.ollama.ai/library/phi4-mini/3.8b-q4_K_M'
+raw=(store/manifest_rel).read_bytes();image=json.loads(raw)
+code='m=JSON.parse(Net::HTTP.get(URI("http://ollama:11434/api/tags"))).fetch("models").find{|m|m["name"]=="'+name+'"}; raise "model missing" unless m; puts JSON.generate(m)'
+r=subprocess.run(['docker','compose','exec','-T','backend','ruby','-rnet/http','-rjson','-e',code],check=True,text=True,capture_output=True)
+api=json.loads(r.stdout);digest=api['digest'];root=Path('agent/recovery/model-artifacts')/digest
+if root.exists():raise SystemExit('Refuse to overwrite existing model lock')
+root.mkdir();entries=[];embedded=[]
+for x in [image['config']]+image['layers']:
+ sha=x['digest'].removeprefix('sha256:');entry={'path':'blobs/sha256-'+sha,'size':x['size'],'sha256':sha,'media_type':x['mediaType']};entries.append(entry)
+ if x['mediaType'] in bootstrap.SMALL_BLOB_MEDIA_TYPES:
+  b=(store/entry['path']).read_bytes();assert len(b)<=bootstrap.SMALL_BLOB_LIMIT
+  embedded.append(dict(entry,utf8=b.decode()))
+indexes=[x for x in entries if x['media_type']=='application/vnd.ollama.manifest.list.v2+json'];registry=indexes[0]['sha256'] if indexes else digest
+base=bootstrap.load_manifest();old=json.loads(Path('agent/recovery/model-artifacts/dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364/manifest.json').read_text())
+model={'name':name,'base_model':'microsoft/Phi-4-mini-instruct','format':'GGUF Q4_K_M','local_fine_tuning':False,'runtime_digest':digest,'manifest_path':manifest_rel,'manifest_sha256':hashlib.sha256(raw).hexdigest(),'manifest_utf8':raw.decode(),'blobs':entries,'embedded_small_blobs':embedded}
+if registry!=digest:model['registry_digest']=registry
+link=store/'manifests-v2/registry.ollama.ai/library/phi4-mini/3.8b-q4_K_M'
+if link.is_symlink():
+ target=os.readlink(link);sha=Path(target).name.removeprefix('sha256-');blob=next(x for x in entries if x['sha256']==sha)
+ model['manifest_links']=[{'path':link.relative_to(store).as_posix(),'target':target,'target_sha256':sha,'target_size':blob['size'],'link_text_sha256':hashlib.sha256(target.encode()).hexdigest()}]
+runtime={k:v for k,v in old['runtime'].items() if k not in ['inference_options','thinking','thinking_experiment','profile_experiment']};runtime.update({'inference_options':{'num_batch':32,'num_thread':6},'caller_version':'1.10.3','context_tokens':16384})
+lock={'schema_version':1,'recorded_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'repository_revision':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),'status':'experimental preserved; no operational activation','model':model,'storage':{'canonical_store':root.as_posix(),'bundle_index':(root/'partitioned-40mb/bundle.json').as_posix(),'runtime_store':'ollama/models','partition_registry':'agent/recovery/partitions.json','remote_status':'unpublished working tree; no Git write authorized'},'operational_files':base['operational_files'],'runtime':runtime,'candidate_provenance':{'license':'MIT','urls':json.loads((p/'phi4-decision.json').read_text())['sources'],'upstream_manifest_and_original_license_preserved':True,'model_independent_knowledge_source':'primary recovery manifest with current operational supplements; all existing history retained in original locks'}}
+bootstrap.model_metadata(lock);bootstrap.check_knowledge(lock)
+f=root/'manifest.json';f.write_text(json.dumps(lock,ensure_ascii=False,indent=2)+'\n');(p/'phi4-lock-path.txt').write_text(str(f)+'\n');(p/'phi4-runtime-tag.json').write_text(json.dumps(api,indent=2)+'\n')
+commands=[['python3','agent/recovery/bundle.py','pack','--lock',str(f),'--bundle',str(root/'partitioned-40mb')],['python3','agent/recovery/bundle.py','restore','--lock',str(f),'--bundle',str(root/'partitioned-40mb'),'--store','/private/tmp/engineering-library-phi4-reconstruction-resume03']]
+for command,output in zip(commands,['phi4-pack.json','phi4-reconstruction.json']):
+ r=subprocess.run(command,text=True,capture_output=True);(p/output).write_text(r.stdout);(p/(output+'.stderr')).write_text(r.stderr)
+ if r.returncode:raise SystemExit(r.stderr)
+print(json.dumps({'lock':str(f),'digest':digest,'pack_and_reconstruction':'verified','knowledge_files':len(lock['operational_files'])}))

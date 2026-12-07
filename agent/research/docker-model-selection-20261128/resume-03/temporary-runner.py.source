@@ -1,0 +1,17 @@
+import sys,subprocess,time,json,datetime
+from pathlib import Path
+name,model,case,adapt,blocks=sys.argv[1:6];previous=sys.argv[6] if len(sys.argv)>6 else None
+p=Path('agent/research/docker-model-selection-20261128/resume-03')
+if previous:
+ f=p/(previous+'-pipeline.ndjson')
+ while not f.exists() or not any(x in f.read_text() for x in ['"event":"campaign_unit_result"','"event":"campaign_unit_error"']):time.sleep(2)
+f=p/(name+'-pipeline.ndjson')
+if f.exists() and f.stat().st_size:raise SystemExit('Refuse duplicate run: '+name)
+command=['docker','compose','exec','-T','-e','DOCS_MODEL='+model,'-e','EVAL_ADAPT='+adapt,'-e','EVAL_SOURCE_BLOCKS='+blocks,'-e','EVAL_CASE='+case,'-e','EVAL_RUN='+name,'backend','bundle','exec','ruby','-']
+start=datetime.datetime.now(datetime.timezone.utc).isoformat();monitor=subprocess.Popen(['python3','/tmp/el-cont-monitor.py',name],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
+with Path('/tmp/el-cont-eval.rb').open() as source,f.open('w') as output,(p/(name+'-stderr.txt')).open('w') as errors:
+ result=subprocess.run(command,stdin=source,stdout=output,stderr=errors,timeout=1800)
+try:monout,monerr=monitor.communicate(timeout=40)
+except subprocess.TimeoutExpired:monitor.terminate();monout,monerr=monitor.communicate()
+receipt={'name':name,'started_at':start,'finished_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'command':command,'driver':'temporary-source-presentation-driver.rb.source','exit_code':result.returncode,'monitor_stdout':monout,'monitor_stderr':monerr}
+(p/(name+'-execution.json')).write_text(json.dumps(receipt,indent=2)+'\n');print(json.dumps(receipt))

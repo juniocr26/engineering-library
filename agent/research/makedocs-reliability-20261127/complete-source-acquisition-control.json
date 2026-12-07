@@ -1,0 +1,21 @@
+{
+  "at": "2026-11-27T21:46:39.766561+00:00",
+  "command": [
+    "docker",
+    "compose",
+    "exec",
+    "-T",
+    "backend",
+    "bundle",
+    "exec",
+    "ruby",
+    "-Ilib",
+    "-rjson",
+    "-"
+  ],
+  "temporary_control_source": "require 'documentation/command'\nrequire 'tmpdir'\nc=Documentation::Command.new('DOCS_REQUIRE_PROJECT_DOCUMENTATION'=>'1')\nresult={}\nDir.mktmpdir('makedocs-acquisition-') do |root|\n  File.write(File.join(root,'tokenizer.py'),\"def tokenize(text):\\n    return text.split()\\n\")\n  File.write(File.join(root,'secretvault.py'),\"value = 1\\n\")\n  Dir.mkdir(File.join(root,'pasta \u00e7'))\n  File.write(File.join(root,'pasta \u00e7','main.py'),\"# context boundary\\n\"*1800+\"value = 1\\n\")\n  File.symlink(File.join(root,'tokenizer.py'),File.join(root,'linked.py'))\n  snapshot=c.send(:collect_source_evidence,{'source'=>root},Documentation::Command::BYTE_BUDGET)\n  files=snapshot.fetch('files')\n  raise 'valid tokenizer missing in backend acquisition' unless files.key?('tokenizer.py')\n  raise 'Unicode/space/large source missing' unless files.key?('pasta \u00e7/main.py') && files['pasta \u00e7/main.py'].bytesize>24576\n  raise 'sensitive file or link admitted' if files.key?('secretvault.py') || files.key?('linked.py')\n  result['backend_acquisition']={paths:files.keys,byte_sizes:files.transform_values(&:bytesize),source_analysis_bytes:snapshot['source_analysis_bytes'],passed:true}\nend\nraise 'Dollar source identifiers rejected' unless c.send(:first_generation_grounded?,'The `$f` function increments `$x`.', 'function $f($x) { return $x + 1; }')\nraise 'Unicode source identifiers rejected' unless c.send(:first_generation_grounded?,'The `\u03b1` function increments `\u03b2`.', 'def \u03b1(\u03b2): return \u03b2 + 1')\nraise 'negated guarantee falsely rejected' if c.send(:first_generation_unproven_guarantee?,'This static excerpt does not guarantee runtime success.')\nraise 'positive guarantee admitted' unless c.send(:first_generation_unproven_guarantee?,'This ensures that the output is nonnegative.')\ninput=JSON.parse(File.read('/agent/research/makedocs-refinement-20261127/attempts/httprobe-03ad03e22abb8f6f/generation-input.json'))\nfiles=input.fetch('source_snapshot').fetch('files')\nout,err,status=Open3.capture3('python3','lib/documentation/project_structure.py',stdin_data:JSON.generate(files));raise err unless status.success?\nc.instance_variable_set(:@project_structure,JSON.parse(out));cards=c.send(:first_generation_cards,files);selected=c.send(:first_generation_select_cards,cards,'architecture/execution-flow')\nraise 'fitting source cards omitted' unless selected.size==cards.size\nraise 'listening helper missing' unless selected.values.any?{|card|card['symbol']=='isListening'}\nmodel=c.send(:first_generation_model_cards,selected)\nraise 'auditor internals exposed to author' if JSON.generate(model).match?(/closed_examples|source_sha256|8-bit|complete parsed definition/)\nresult['Httprobe_static_boundary']={stored_snapshot_only:true,previous_card_cap:4,available_cards:cards.size,selected_cards:selected.size,selected_source_symbols:selected.values.map{|card|card['symbol']}.uniq,model_input_bytes:JSON.generate(model).bytesize,source_has_stdin:files.values.any?{|text|text.include?('os.Stdin')},inference_started:false,documentation_generated:false,publication:false}\nresult['Unicode_identifier_grounding']=true\nresult['negation_polarity_guard']=true\nputs JSON.generate(result)\n",
+  "exit_code": 0,
+  "stdout": "{\"backend_acquisition\":{\"paths\":[\"pasta \u00e7/main.py\",\"tokenizer.py\"],\"byte_sizes\":{\"pasta \u00e7/main.py\":34210,\"tokenizer.py\":44},\"source_analysis_bytes\":34254,\"passed\":true},\"Httprobe_static_boundary\":{\"stored_snapshot_only\":true,\"previous_card_cap\":4,\"available_cards\":6,\"selected_cards\":6,\"selected_source_symbols\":[\"main\",\"module context\",\"isListening\"],\"model_input_bytes\":7154,\"source_has_stdin\":true,\"inference_started\":false,\"documentation_generated\":false,\"publication\":false},\"Unicode_identifier_grounding\":true,\"negation_polarity_guard\":true}\n",
+  "stderr": "",
+  "Httprobe_inference_or_publication": false
+}

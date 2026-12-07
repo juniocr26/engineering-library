@@ -1,0 +1,28 @@
+{
+  "recorded_at": "2026-11-27T09:16:14.871798+00:00",
+  "failure": "Ollama HTTP 500; runner EOF",
+  "runtime_evidence": {
+    "cgroup_memory_events": {
+      "oom_kill": 1,
+      "oom": 0,
+      "max": 0
+    },
+    "docker_state_OOMKilled": true,
+    "docker_total_memory": "7.75 GiB",
+    "prompt_cache_observed_MiB": 2328.621,
+    "prompt_cache_runtime_limit_MiB": 8192,
+    "post_runner_death_ollama_memory": "44.83 MiB"
+  },
+  "cause": "keeping the runner alive retained multiple approximately 500-640 MiB prompt states in addition to model/context and application memory",
+  "correction": "restore original keep_alive=0 per inference; no Docker limits, services or images changed",
+  "authorship_failure_distinct": true,
+  "retry_justification": "runner memory is now released between requests; same model/digest, no download or replacement",
+  "profile": {
+    "num_ctx": 16384,
+    "num_predict": 1800,
+    "temperature": 0,
+    "seed": 42,
+    "keep_alive": 0
+  },
+  "status": "implemented; runtime verification pending next generation"
+}

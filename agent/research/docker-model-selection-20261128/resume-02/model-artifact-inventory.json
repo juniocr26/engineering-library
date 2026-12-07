@@ -1,0 +1,414 @@
+[
+  {
+    "name": "llama3.2:3b",
+    "runtime_digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+    "registry_digest": null,
+    "format": "GGUF Q4_K_M",
+    "model_weight_bytes": 2019377376,
+    "recovery_artifact_bytes": 2019394194,
+    "part_count": 57,
+    "largest_part_bytes": 40000000,
+    "lock_path": "agent/recovery/manifest.json",
+    "bundle_path": "agent/recovery/model-bundle.json",
+    "runtime": {
+      "consumer": "backend/lib/documentation/command.rb#skill_context",
+      "active_skills": [
+        "agent/skills/evidence/SKILL.md",
+        "agent/skills/authoring/SKILL.md",
+        "agent/skills/review/SKILL.md"
+      ],
+      "context": "skills",
+      "transport": "chat",
+      "context_tokens": 16384,
+      "evidence_mode": "declarations",
+      "evaluation": "agent/evaluation.json is draft material, not automatically consumed",
+      "determinism": "Byte-identical recovery does not guarantee identical inference across hardware/runtime versions.",
+      "identity_enforcement": "Command#verify_model_identity before request and before accepting response; SectionCommand treats identity failure as a terminal transport boundary",
+      "caller_version": "1.9.30",
+      "project_coordinator_version": "1.0.6",
+      "ollama_version": "0.40.16",
+      "ollama_image": "ollama/ollama:0.40.16@sha256:910d0d8107b538fb0894e63163eb195de0cc7aefcbc666dc62d3b18f71124592",
+      "observed_image_architecture": "arm64/linux",
+      "backend_dependency_provenance": {
+        "ruby_declared": "3.4.11",
+        "gemfile_lock_ruby": "ruby 3.4.11p137",
+        "bundler_lock": "2.6.9",
+        "files": [
+          "backend/Gemfile",
+          "backend/Gemfile.lock",
+          "docker/backend-entrypoint.sh"
+        ],
+        "entrypoint_behavior": "Development startup can install missing locked gems; Rails server startup prepares database/catalog. Model recovery does not execute these operations.",
+        "scope": "Git tracks these files; expanded knowledge inventory verifies exact checked-out bytes. Registry/image/gem availability, build reproducibility and target-platform execution remain separate prerequisites.",
+        "image_architecture_observed": "arm64/linux; cross-platform manifest availability not verified; no image pull or alternate architecture execution."
+      }
+    },
+    "status": "approved-existing-model; local-preservation-prepared; remote-persistence-pending-approval",
+    "new_this_session": false
+  },
+  {
+    "name": "qwen3:4b",
+    "runtime_digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "registry_digest": null,
+    "format": "GGUF Q4_K_M",
+    "model_weight_bytes": 2497280480,
+    "recovery_artifact_bytes": 2497294790,
+    "part_count": 68,
+    "largest_part_bytes": 40000000,
+    "lock_path": "agent/recovery/model-artifacts/359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7/manifest.json",
+    "bundle_path": "agent/recovery/model-artifacts/359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7/partitioned-40mb/bundle.json",
+    "runtime": {
+      "consumer": "backend/lib/documentation/command.rb#skill_context",
+      "active_skills": [
+        "agent/skills/evidence/SKILL.md",
+        "agent/skills/authoring/SKILL.md",
+        "agent/skills/review/SKILL.md"
+      ],
+      "context": "skills",
+      "transport": "chat",
+      "context_tokens": 16384,
+      "evidence_mode": "declarations",
+      "evaluation": "agent/evaluation.json is draft material, not automatically consumed",
+      "determinism": "Byte-identical recovery does not guarantee identical inference across hardware/runtime versions.",
+      "identity_enforcement": "Command#verify_model_identity before request and before accepting response; SectionCommand treats identity failure as a terminal transport boundary",
+      "caller_version": "1.10.3",
+      "project_coordinator_version": "1.0.6",
+      "ollama_version": "0.40.16",
+      "ollama_image": "ollama/ollama:0.40.16@sha256:910d0d8107b538fb0894e63163eb195de0cc7aefcbc666dc62d3b18f71124592",
+      "observed_image_architecture": "arm64/linux",
+      "backend_dependency_provenance": {
+        "ruby_declared": "3.4.11",
+        "gemfile_lock_ruby": "ruby 3.4.11p137",
+        "bundler_lock": "2.6.9",
+        "files": [
+          "backend/Gemfile",
+          "backend/Gemfile.lock",
+          "docker/backend-entrypoint.sh"
+        ],
+        "entrypoint_behavior": "Development startup can install missing locked gems; Rails server startup prepares database/catalog. Model recovery does not execute these operations.",
+        "scope": "Git tracks these files; expanded knowledge inventory verifies exact checked-out bytes. Registry/image/gem availability, build reproducibility and target-platform execution remain separate prerequisites.",
+        "image_architecture_observed": "arm64/linux; cross-platform manifest availability not verified; no image pull or alternate architecture execution."
+      },
+      "inference_options": {
+        "num_batch": 32,
+        "num_thread": 4
+      },
+      "thinking": false,
+      "context_allocation": {
+        "method": "fit_model_context",
+        "maximum": "request num_ctx / existing DOCS_CONTEXT_TOKENS",
+        "minimum": 4096,
+        "rounding": 2048,
+        "prompt_trimming": false,
+        "prompt_bound": "UTF-8 bytes + num_predict +512+64 per message",
+        "large_or_nontext_requests": "retain configured window",
+        "evidence": "agent/research/docker-model-selection-20261128/resume-02/context-benchmark-result.json"
+      }
+    },
+    "status": "experimental-candidate-preserved; not approved for activation",
+    "new_this_session": true
+  },
+  {
+    "name": "qwen3.5:9b",
+    "runtime_digest": "56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90",
+    "registry_digest": "fdf5fd4cd409881fac86077d7be23e1cb1a4d1c0083108ff81ad557b3dfd7b01",
+    "format": "GGUF Q4_K_M",
+    "model_weight_bytes": 5629109120,
+    "recovery_artifact_bytes": 6550827108,
+    "part_count": 171,
+    "largest_part_bytes": 40000000,
+    "lock_path": "agent/recovery/model-artifacts/fdf5fd4cd409881fac86077d7be23e1cb1a4d1c0083108ff81ad557b3dfd7b01/manifest.json",
+    "bundle_path": "agent/recovery/model-artifacts/fdf5fd4cd409881fac86077d7be23e1cb1a4d1c0083108ff81ad557b3dfd7b01/partitioned-40mb-v2/bundle.json",
+    "runtime": {
+      "consumer": "backend/lib/documentation/command.rb#skill_context",
+      "active_skills": [
+        "agent/skills/evidence/SKILL.md",
+        "agent/skills/authoring/SKILL.md",
+        "agent/skills/review/SKILL.md"
+      ],
+      "context": "skills",
+      "transport": "chat",
+      "context_tokens": 4096,
+      "evidence_mode": "declarations",
+      "evaluation": "Migration probes failed; no Qwen production profile accepted or activated",
+      "determinism": "Byte-identical recovery does not guarantee identical inference across hardware/runtime versions.",
+      "identity_enforcement": "Command#verify_model_identity before request and before accepting response; SectionCommand treats identity failure as a terminal transport boundary",
+      "caller_version": "1.10.3",
+      "project_coordinator_version": "1.0.6",
+      "ollama_version": "0.40.16",
+      "ollama_image": "ollama/ollama:0.40.16@sha256:910d0d8107b538fb0894e63163eb195de0cc7aefcbc666dc62d3b18f71124592",
+      "observed_image_architecture": "arm64/linux",
+      "backend_dependency_provenance": {
+        "ruby_declared": "3.4.11",
+        "gemfile_lock_ruby": "ruby 3.4.11p137",
+        "bundler_lock": "2.6.9",
+        "files": [
+          "backend/Gemfile",
+          "backend/Gemfile.lock",
+          "docker/backend-entrypoint.sh"
+        ],
+        "entrypoint_behavior": "Development startup can install missing locked gems; Rails server startup prepares database/catalog. Model recovery does not execute these operations.",
+        "scope": "Git tracks these files; expanded knowledge inventory verifies exact checked-out bytes. Registry/image/gem availability, build reproducibility and target-platform execution remain separate prerequisites.",
+        "image_architecture_observed": "arm64/linux; cross-platform manifest availability not verified; no image pull or alternate architecture execution."
+      },
+      "context_allocation": {
+        "method": "fit_model_context",
+        "maximum": "request num_ctx / existing DOCS_CONTEXT_TOKENS",
+        "minimum": 4096,
+        "rounding": 2048,
+        "prompt_trimming": false,
+        "prompt_bound": "UTF-8 bytes + num_predict +512+64 per message",
+        "large_or_nontext_requests": "retain configured window",
+        "evidence": "agent/research/docker-model-selection-20261128/resume-02/context-benchmark-result.json"
+      }
+    },
+    "status": "approved-existing-model; local-preservation-prepared; remote-persistence-pending-approval",
+    "new_this_session": false
+  },
+  {
+    "name": "qwen3:4b-instruct-2507-q4_K_M",
+    "runtime_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "registry_digest": null,
+    "format": "GGUF Q4_K_M",
+    "model_weight_bytes": 2497280480,
+    "recovery_artifact_bytes": 2497294662,
+    "part_count": 68,
+    "largest_part_bytes": 40000000,
+    "lock_path": "agent/recovery/model-artifacts/0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0/manifest.json",
+    "bundle_path": "agent/recovery/model-artifacts/0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0/partitioned-40mb/bundle.json",
+    "runtime": {
+      "consumer": "backend/lib/documentation/command.rb#skill_context",
+      "active_skills": [
+        "agent/skills/evidence/SKILL.md",
+        "agent/skills/authoring/SKILL.md",
+        "agent/skills/review/SKILL.md"
+      ],
+      "context": "skills",
+      "transport": "chat",
+      "context_tokens": 16384,
+      "evidence_mode": "declarations",
+      "evaluation": "agent/evaluation.json is draft material, not automatically consumed",
+      "determinism": "Byte-identical recovery does not guarantee identical inference across hardware/runtime versions.",
+      "identity_enforcement": "Command#verify_model_identity before request and before accepting response; SectionCommand treats identity failure as a terminal transport boundary",
+      "caller_version": "1.10.3",
+      "project_coordinator_version": "1.0.6",
+      "ollama_version": "0.40.16",
+      "ollama_image": "ollama/ollama:0.40.16@sha256:910d0d8107b538fb0894e63163eb195de0cc7aefcbc666dc62d3b18f71124592",
+      "observed_image_architecture": "arm64/linux",
+      "backend_dependency_provenance": {
+        "ruby_declared": "3.4.11",
+        "gemfile_lock_ruby": "ruby 3.4.11p137",
+        "bundler_lock": "2.6.9",
+        "files": [
+          "backend/Gemfile",
+          "backend/Gemfile.lock",
+          "docker/backend-entrypoint.sh"
+        ],
+        "entrypoint_behavior": "Development startup can install missing locked gems; Rails server startup prepares database/catalog. Model recovery does not execute these operations.",
+        "scope": "Git tracks these files; expanded knowledge inventory verifies exact checked-out bytes. Registry/image/gem availability, build reproducibility and target-platform execution remain separate prerequisites.",
+        "image_architecture_observed": "arm64/linux; cross-platform manifest availability not verified; no image pull or alternate architecture execution."
+      },
+      "inference_options": {
+        "num_batch": 32,
+        "num_thread": 4
+      },
+      "context_allocation": {
+        "method": "fit_model_context",
+        "maximum": "request num_ctx / existing DOCS_CONTEXT_TOKENS",
+        "minimum": 4096,
+        "rounding": 2048,
+        "prompt_trimming": false,
+        "prompt_bound": "UTF-8 bytes + num_predict +512+64 per message",
+        "large_or_nontext_requests": "retain configured window",
+        "evidence": "agent/research/docker-model-selection-20261128/resume-02/context-benchmark-result.json"
+      }
+    },
+    "status": "experimental-candidate-preserved; not approved for activation",
+    "new_this_session": true
+  },
+  {
+    "name": "qwen2.5-coder:3b",
+    "runtime_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225",
+    "registry_digest": null,
+    "format": "GGUF Q4_K_M",
+    "model_weight_bytes": 1929903072,
+    "recovery_artifact_bytes": 1929913483,
+    "part_count": 54,
+    "largest_part_bytes": 40000000,
+    "lock_path": "agent/recovery/model-artifacts/f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225/manifest.json",
+    "bundle_path": "agent/recovery/model-artifacts/f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225/partitioned-40mb/bundle.json",
+    "runtime": {
+      "consumer": "backend/lib/documentation/command.rb#skill_context",
+      "active_skills": [
+        "agent/skills/evidence/SKILL.md",
+        "agent/skills/authoring/SKILL.md",
+        "agent/skills/review/SKILL.md"
+      ],
+      "context": "skills",
+      "transport": "chat",
+      "context_tokens": 16384,
+      "evidence_mode": "declarations",
+      "evaluation": "agent/evaluation.json is draft material, not automatically consumed",
+      "determinism": "Byte-identical recovery does not guarantee identical inference across hardware/runtime versions.",
+      "identity_enforcement": "Command#verify_model_identity before request and before accepting response; SectionCommand treats identity failure as a terminal transport boundary",
+      "caller_version": "1.10.3",
+      "project_coordinator_version": "1.0.6",
+      "ollama_version": "0.40.16",
+      "ollama_image": "ollama/ollama:0.40.16@sha256:910d0d8107b538fb0894e63163eb195de0cc7aefcbc666dc62d3b18f71124592",
+      "observed_image_architecture": "arm64/linux",
+      "backend_dependency_provenance": {
+        "ruby_declared": "3.4.11",
+        "gemfile_lock_ruby": "ruby 3.4.11p137",
+        "bundler_lock": "2.6.9",
+        "files": [
+          "backend/Gemfile",
+          "backend/Gemfile.lock",
+          "docker/backend-entrypoint.sh"
+        ],
+        "entrypoint_behavior": "Development startup can install missing locked gems; Rails server startup prepares database/catalog. Model recovery does not execute these operations.",
+        "scope": "Git tracks these files; expanded knowledge inventory verifies exact checked-out bytes. Registry/image/gem availability, build reproducibility and target-platform execution remain separate prerequisites.",
+        "image_architecture_observed": "arm64/linux; cross-platform manifest availability not verified; no image pull or alternate architecture execution."
+      },
+      "inference_options": {
+        "num_batch": 32,
+        "num_thread": 4
+      },
+      "context_allocation": {
+        "method": "fit_model_context",
+        "maximum": "request num_ctx / existing DOCS_CONTEXT_TOKENS",
+        "minimum": 4096,
+        "rounding": 2048,
+        "prompt_trimming": false,
+        "prompt_bound": "UTF-8 bytes + num_predict +512+64 per message",
+        "large_or_nontext_requests": "retain configured window",
+        "evidence": "agent/research/docker-model-selection-20261128/resume-02/context-benchmark-result.json"
+      }
+    },
+    "status": "experimental-candidate-preserved; not approved for activation",
+    "new_this_session": true
+  },
+  {
+    "name": "qwen3.5:4b",
+    "runtime_digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+    "registry_digest": "492e37dc69072c5a189a0cf21d32d844c983d599e4553a1e4d2ebd3f6b1299e2",
+    "format": "GGUF Q4_K_M",
+    "model_weight_bytes": 2648593216,
+    "recovery_artifact_bytes": 3324175492,
+    "part_count": 90,
+    "largest_part_bytes": 40000000,
+    "lock_path": "agent/recovery/model-artifacts/d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04/manifest.json",
+    "bundle_path": "agent/recovery/model-artifacts/d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04/partitioned-40mb/bundle.json",
+    "runtime": {
+      "consumer": "backend/lib/documentation/command.rb#skill_context",
+      "active_skills": [
+        "agent/skills/evidence/SKILL.md",
+        "agent/skills/authoring/SKILL.md",
+        "agent/skills/review/SKILL.md"
+      ],
+      "context": "skills",
+      "transport": "chat",
+      "context_tokens": 16384,
+      "evidence_mode": "declarations",
+      "evaluation": "agent/evaluation.json is draft material, not automatically consumed",
+      "determinism": "Byte-identical recovery does not guarantee identical inference across hardware/runtime versions.",
+      "identity_enforcement": "Command#verify_model_identity before request and before accepting response; SectionCommand treats identity failure as a terminal transport boundary",
+      "caller_version": "1.10.3",
+      "project_coordinator_version": "1.0.6",
+      "ollama_version": "0.40.16",
+      "ollama_image": "ollama/ollama:0.40.16@sha256:910d0d8107b538fb0894e63163eb195de0cc7aefcbc666dc62d3b18f71124592",
+      "observed_image_architecture": "arm64/linux",
+      "backend_dependency_provenance": {
+        "ruby_declared": "3.4.11",
+        "gemfile_lock_ruby": "ruby 3.4.11p137",
+        "bundler_lock": "2.6.9",
+        "files": [
+          "backend/Gemfile",
+          "backend/Gemfile.lock",
+          "docker/backend-entrypoint.sh"
+        ],
+        "entrypoint_behavior": "Development startup can install missing locked gems; Rails server startup prepares database/catalog. Model recovery does not execute these operations.",
+        "scope": "Git tracks these files; expanded knowledge inventory verifies exact checked-out bytes. Registry/image/gem availability, build reproducibility and target-platform execution remain separate prerequisites.",
+        "image_architecture_observed": "arm64/linux; cross-platform manifest availability not verified; no image pull or alternate architecture execution."
+      },
+      "inference_options": {
+        "num_batch": 128,
+        "num_thread": 6,
+        "num_predict": 2048
+      },
+      "thinking": true,
+      "context_allocation": {
+        "method": "fit_model_context",
+        "maximum": "request num_ctx / existing DOCS_CONTEXT_TOKENS",
+        "minimum": 4096,
+        "rounding": 2048,
+        "prompt_trimming": false,
+        "prompt_bound": "UTF-8 bytes + num_predict +512+64 per message",
+        "large_or_nontext_requests": "retain configured window",
+        "evidence": "agent/research/docker-model-selection-20261128/resume-02/context-benchmark-result.json"
+      }
+    },
+    "status": "experimental bounded thinking profile; inactive",
+    "new_this_session": false
+  },
+  {
+    "name": "qwen2.5-coder:7b",
+    "runtime_digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+    "registry_digest": null,
+    "format": "GGUF Q4_K_M",
+    "model_weight_bytes": 4683074048,
+    "recovery_artifact_bytes": 4683088419,
+    "part_count": 123,
+    "largest_part_bytes": 40000000,
+    "lock_path": "agent/recovery/model-artifacts/dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364/manifest.json",
+    "bundle_path": "agent/recovery/model-artifacts/dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364/partitioned-40mb/bundle.json",
+    "runtime": {
+      "consumer": "backend/lib/documentation/command.rb#skill_context",
+      "active_skills": [
+        "agent/skills/evidence/SKILL.md",
+        "agent/skills/authoring/SKILL.md",
+        "agent/skills/review/SKILL.md"
+      ],
+      "context": "skills",
+      "transport": "chat",
+      "context_tokens": 16384,
+      "evidence_mode": "declarations",
+      "evaluation": "agent/evaluation.json is draft material, not automatically consumed",
+      "determinism": "Byte-identical recovery does not guarantee identical inference across hardware/runtime versions.",
+      "identity_enforcement": "Command#verify_model_identity before request and before accepting response; SectionCommand treats identity failure as a terminal transport boundary",
+      "caller_version": "1.10.3",
+      "project_coordinator_version": "1.0.6",
+      "ollama_version": "0.40.16",
+      "ollama_image": "ollama/ollama:0.40.16@sha256:910d0d8107b538fb0894e63163eb195de0cc7aefcbc666dc62d3b18f71124592",
+      "observed_image_architecture": "arm64/linux",
+      "backend_dependency_provenance": {
+        "ruby_declared": "3.4.11",
+        "gemfile_lock_ruby": "ruby 3.4.11p137",
+        "bundler_lock": "2.6.9",
+        "files": [
+          "backend/Gemfile",
+          "backend/Gemfile.lock",
+          "docker/backend-entrypoint.sh"
+        ],
+        "entrypoint_behavior": "Development startup can install missing locked gems; Rails server startup prepares database/catalog. Model recovery does not execute these operations.",
+        "scope": "Git tracks these files; expanded knowledge inventory verifies exact checked-out bytes. Registry/image/gem availability, build reproducibility and target-platform execution remain separate prerequisites.",
+        "image_architecture_observed": "arm64/linux; cross-platform manifest availability not verified; no image pull or alternate architecture execution."
+      },
+      "inference_options": {
+        "num_batch": 128,
+        "num_thread": 6
+      },
+      "context_allocation": {
+        "method": "fit_model_context",
+        "maximum": "request num_ctx / existing DOCS_CONTEXT_TOKENS",
+        "minimum": 4096,
+        "rounding": 2048,
+        "prompt_trimming": false,
+        "prompt_bound": "UTF-8 bytes + num_predict +512+64 per message",
+        "large_or_nontext_requests": "retain configured window",
+        "evidence": "agent/research/docker-model-selection-20261128/resume-02/context-benchmark-result.json"
+      }
+    },
+    "status": "resource-validated; rejected for final activation after numeric-bound errors; inactive",
+    "new_this_session": true
+  }
+]

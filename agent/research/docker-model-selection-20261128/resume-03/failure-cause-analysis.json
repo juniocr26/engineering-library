@@ -1,0 +1,37 @@
+{
+  "coder7_numerical": {
+    "raw": "../resume-02/coder7-normal-resource-pipeline.ndjson",
+    "source": "backend/lib/documentation/command.rb#fit_model_context",
+    "source_complete_in_request": true,
+    "wrong_english_claims": [
+      "context messages instead of context window",
+      "4096 maximum instead of minimum",
+      "at least required despite final maximum cap"
+    ],
+    "translation_cause": false,
+    "review_cause": "normal path rejected via universal-guarantee wording before translation/reviewer; numerical correctness was independently checked in campaign",
+    "retry_feedback": "generic Unsupported universal guarantee.; did not explain numerical counterevidence",
+    "root_cause": "generator source-expression interpretation; generic repair feedback failed to correct it",
+    "legacy_false_acceptance": true,
+    "source_examples": {
+      "lower_floor_if_required_small": "maximum=16384, required=1000 =>4096",
+      "can_exceed4096": "maximum=16384, required=5000 =>6144",
+      "can_be_less_than_required": "maximum=4096, required=6000 =>4096"
+    },
+    "these_examples_sent_to_model": false
+  },
+  "uniqueness": {
+    "raw": "../resume-02/supported-cli-pipeline.ndjson",
+    "source": "backend/lib/documentation/python_structure.py:8-28",
+    "source_semantics": "names is a local set of regex/length-filtered references; sorted(names) is returned only if len(names)<=32, otherwise []; no truncation and no global uniqueness of exception definitions",
+    "generated_claim": "sorted list of unique names up to32 elements",
+    "judgment": "local returned names unique is supported; up to32 true cardinality but omits all-or-empty behavior; does not prove complete/global exception coverage",
+    "deterministic_false_rejection": "guard recognizes SQL UNIQUE/PRIMARY KEY/unique() but not this Python local set flow; no evidence of reviewer contradiction needed",
+    "guard_changed": false
+  },
+  "compatibility_hypothesis": {
+    "scope": "temporary prompt adaptation, same full source and same normal generator/translator/reviewer",
+    "instruction": "trace nested expressions inside-out; distinguish bounds/rounding/defaults/guards; separate metadata from prose; preserve identifiers and inequalities; no supplied answers",
+    "retain_only_if": "improved original failure plus fresh comparable cases; no unresolved material errors"
+  }
+}

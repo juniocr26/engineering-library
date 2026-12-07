@@ -1,0 +1,9 @@
+require '/app/backend/lib/documentation/command'
+files={'sample.py'=>"def label(value):\n    if value == 0:\n        return \"empty\"\n    return \"present\"\n"}
+out,err,st=Open3.capture3('python3','/app/backend/lib/documentation/project_structure.py',stdin_data:JSON.generate(files));raise err unless st.success?
+c=Documentation::Command.new;c.instance_variable_set(:@project_structure,JSON.parse(out));cards=c.first_generation_cards(files)
+unsafe='The `label` function takes a single integer `value` as input and returns a string.'
+qualified='For example, `label(0)` returns `"empty"`.'
+checks={assumed_integer_contract_rejected:!c.first_generation_claim_verification(unsafe,cards)['issues'].empty?,qualified_literal_example_allowed:c.first_generation_claim_verification(qualified,cards)['issues'].empty?}
+raise checks.inspect unless checks.values.all?
+puts JSON.pretty_generate(scope:'Deterministic control of the observed real false acceptance; no model inference',checks:checks,unresolved_claims:c.first_generation_claim_verification(unsafe,cards))

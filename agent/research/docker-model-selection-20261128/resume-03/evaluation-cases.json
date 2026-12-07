@@ -1,0 +1,41 @@
+{
+  "clamp": {
+    "path": "controlled/clamp.py",
+    "symbol": "bounded_capacity",
+    "source": "def bounded_capacity(requested=64, lower=8, upper=128):\n    if lower > upper:\n        raise ValueError(\"inverted bounds\")\n    return max(lower, min(upper, requested))\n",
+    "purpose": "fresh clamp, default values, conditional error, three parameters and return"
+  },
+  "collection": {
+    "path": "controlled/collections.py",
+    "symbol": "eligible_names",
+    "source": "def clean_name(name):\n    return name.strip()\n\ndef eligible_names(items, enabled=True):\n    if not enabled:\n        return []\n    names = {clean_name(item) for item in items if item.startswith(\"job:\")}\n    return sorted(names)[:3]\n",
+    "purpose": "fresh local set, filter literal, enabled flag, helper call and sorted slice",
+    "presentation": "native parsed function cards with selected function first; normal unit focus and callee-declaration context, unmodified factual gates"
+  },
+  "configuration": {
+    "path": "controlled/configuration.py",
+    "symbol": "run_task",
+    "source": "def select_endpoint(config, offline=False):\n    if offline:\n        return \"local\"\n    return config.get(\"endpoint\", \"loopback\")\n\ndef run_task(config, worker):\n    endpoint = select_endpoint(config, config.get(\"offline\", False))\n    return worker(endpoint)\n",
+    "purpose": "fresh configuration defaults, boolean condition, call responsibilities and dependency boundary",
+    "presentation": "native parsed function cards with selected function first; normal unit focus and callee-declaration context, unmodified factual gates"
+  },
+  "exception-set": {
+    "path": "backend/lib/documentation/python_structure.py",
+    "symbol": "caught_exception_identifiers",
+    "source": "\"\"\"Return source-layout ranges using Python's parser; never import the source.\"\"\"\nimport ast\nimport json\nimport re\nimport sys\n\n\ndef caught_exception_identifiers(node):\n    \"\"\"Written catch references, not resolved exception classes or handler effects.\"\"\"\n    def reference(value):\n        if isinstance(value, ast.Name):\n            return value.id\n        if isinstance(value, ast.Attribute):\n            owner = reference(value.value)\n            return owner + '.' + value.attr if owner else None\n        return None\n\n    names = set()\n    for child in ast.walk(node):\n        if not isinstance(child, ast.ExceptHandler) or child.type is None:\n            continue\n        values = child.type.elts if isinstance(child.type, ast.Tuple) else [child.type]\n        for value in values:\n            name = reference(value)\n            if name and len(name) <= 256 and re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*', name):\n                names.add(name)\n    # This optional guard never claims complete exception or runtime coverage.\n    return sorted(names) if len(names) <= 32 else []\n\n\ndef direct_return_mapping_identifiers(node):\n    \"\"\"Lexical references in direct literal-map returns, not resolved map semantics.\"\"\"\n    def reference(value):\n        parts = []\n        while isinstance(value, ast.Attribute):\n            parts.append(value.attr)\n            value = value.value\n            if len(parts) > 32:\n                return None\n        if not isinstance(value, ast.Name):\n            return None\n        parts.append(value.id)\n        name = '.'.join(reversed(parts))\n        if len(name) <= 256 and re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*', name):\n            return name\n        return None\n\n    names = set()\n    for child in node.body:\n        if not isinstance(child, ast.Return) or not isinstance(child.value, ast.Dict):\n            continue\n        mapping = child.value\n        if not 1 <= len(mapping.keys) <= 32:\n            return []\n        for key, value in zip(mapping.keys, mapping.values):\n            pair = (reference(key), reference(value))\n            if any(name is None for name in pair):\n                return []\n            names.update(pair)\n        if len(names) > 64:\n            return []\n    # Optional spelling metadata only: no helper execution, pair-direction proof,\n    # nested-return ownership, mixed/unpacked-map or unbounded-map coverage.\n    return sorted(names)\n\n\ndef ranges(source):\n    if '\\r' in source.replace('\\r\\n', ''):\n        raise ValueError('bare CR line endings outside LF/CRLF source profile')\n    tree = ast.parse(source)\n    result = []\n\n    def visit(body, owner=None):\n        for node in body:\n            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):\n                start = min([node.lineno] + [d.lineno for d in node.decorator_list])\n                result.append({'start': start - 1, 'end': node.end_lineno,\n                               'symbol': node.name, 'owner': owner,\n                               'caught_exception_identifiers': caught_exception_identifiers(node),\n                               'direct_return_mapping_identifiers': direct_return_mapping_identifiers(node)})\n            elif isinstance(node, ast.ClassDef):\n                visit(node.body, node.name)\n    visit(tree.body)\n    return result\n\n\nif __name__ == '__main__':\n    print(json.dumps(ranges(sys.stdin.buffer.read().decode('utf-8'))))\n",
+    "purpose": "actual complete function: AST traversal, filtered unique names, all-or-empty threshold; not merely set existence"
+  },
+  "ruby-clamp": {
+    "path": "controlled/window.rb",
+    "symbol": "clamp_window",
+    "source": "def clamp_window(value=24, floor=6, ceiling=90)\n  raise ArgumentError, \"inverted bounds\" if floor > ceiling\n  [[value, ceiling].min, floor].max\nend\n",
+    "purpose": "fresh Ruby array reduction with reversed nesting, distinct default values, error branch; validates structural aid generality without a benchmark-specific answer"
+  },
+  "configuration-endpoint": {
+    "path": "controlled/configuration.py",
+    "symbol": "select_endpoint",
+    "source": "def select_endpoint(config, offline=False):\n    if offline:\n        return \"local\"\n    return config.get(\"endpoint\", \"loopback\")\n\ndef run_task(config, worker):\n    endpoint = select_endpoint(config, config.get(\"offline\", False))\n    return worker(endpoint)\n",
+    "purpose": "native parsed endpoint unit: boolean condition, string literals and configuration defaults",
+    "presentation": "native parsed function cards with selected function first; normal unit focus and callee-declaration context, unmodified factual gates"
+  }
+}

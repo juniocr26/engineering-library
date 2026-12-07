@@ -1,0 +1,38 @@
+[
+  {
+    "phase": "isolated restoration",
+    "error": "symlink store rejected",
+    "cause": "macOS tempfile default /var resolves through a symlink; controlled root must be resolved first",
+    "originals_retained": true,
+    "correction": "Path(temp).resolve(); no safety check disabled"
+  },
+  {
+    "phase": "MakeDocs availability",
+    "error": "bin/makedocs does not exist",
+    "cause": "probe used a nonexistent executable path",
+    "correction": "actual existing backend Makefile: make docs DOCS_ARGS=--help; passed"
+  },
+  {
+    "phase": "existing annotation browser check",
+    "error": "expected empty collection timed out",
+    "cause": "owner has existing annotations and notes; test empty-state precondition not met",
+    "mutations_before_failure": 0,
+    "correction": "read-only verification of actual collection, 20 visible entries / 18 notes; no delete or reset"
+  },
+  {
+    "phase": "global git diff --check",
+    "error": "unable to generate checkdiff for deleted 2,019,377,376-byte historical blob",
+    "correction": "scoped text check for all six edited tracked files passed; deleted originals verified by streaming checksums and byte equality"
+  },
+  {
+    "phase": "management endpoint from container",
+    "status": 403,
+    "cause": "existing localhost access boundary refused frontend hostname; /status is not a valid operation ID",
+    "correction": "actual localhost GET /api/catalog-management returned HTTP 200; no management mutation or registration performed"
+  },
+  {
+    "phase": "temporary control cleanup",
+    "error": "backend normal user cannot unlink docker-cp root-owned /tmp/partition-controls.py under sticky /tmp",
+    "correction": "removed only that exact temporary control file with docker compose exec --user root; no application or owner files removed"
+  }
+]

@@ -1,0 +1,50 @@
+{
+  "stages": [
+    {
+      "schema_fields": [
+        "en",
+        "evidence_ids"
+      ],
+      "model": "qwen2.5-coder:7b",
+      "options": {
+        "temperature": 0,
+        "seed": 42,
+        "num_ctx": 6144,
+        "num_predict": 500,
+        "num_batch": 128,
+        "num_thread": 6
+      }
+    },
+    {
+      "schema_fields": [
+        "translations"
+      ],
+      "model": "qwen2.5-coder:7b",
+      "options": {
+        "temperature": 0,
+        "seed": 42,
+        "num_ctx": 4096,
+        "num_predict": 1100,
+        "num_batch": 128,
+        "num_thread": 6
+      }
+    },
+    {
+      "schema_fields": [
+        "assessments"
+      ],
+      "model": "qwen2.5-coder:7b",
+      "options": {
+        "temperature": 0,
+        "seed": 42,
+        "num_ctx": 8192,
+        "num_predict": 800,
+        "num_batch": 128,
+        "num_thread": 6
+      }
+    }
+  ],
+  "confirmed": "writer, translator and separate review use same model tag/digest; independent request/context, not independent model weights",
+  "observed": "review false acceptances documented in historical-independent-decision-ledger.json",
+  "causal_limit": "same-model use does not prove cause of each particular error; observed source_fact copying and paragraph-only coverage are separate concrete limitations"
+}

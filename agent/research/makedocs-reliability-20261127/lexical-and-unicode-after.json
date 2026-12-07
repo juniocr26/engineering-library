@@ -1,0 +1,52 @@
+{
+  "literal_call_excluded": true,
+  "actual_calls": [
+    {
+      "name": "fmt.Println",
+      "line": 4
+    }
+  ],
+  "unicode_source": "package main\nfunc label(value int) string {\n if value == 0 { return \"a\u2028b\" }\n return \"scaled\"\n}\n",
+  "unicode_unit": {
+    "name": "label",
+    "first": 2,
+    "last": 5,
+    "caught_exception_identifiers": [],
+    "direct_return_mapping_identifiers": [],
+    "raised_errors": [],
+    "lexical_calls": [],
+    "analysis": "bounded lexical definition spans; not runtime or type proof",
+    "closed_examples": {
+      "profile": "closed integer/string branch expressions, illustrative static cases only",
+      "source_sha256": "43401742073cc64f59344cd814e1884ec75ae0cddfc8c88feca96106166545f3",
+      "parameters": [
+        "value"
+      ],
+      "guard": "value == 0",
+      "cases": [
+        {
+          "inputs": {
+            "value": -2
+          },
+          "returns": "scaled"
+        },
+        {
+          "inputs": {
+            "value": 0
+          },
+          "returns": "a\u2028b"
+        },
+        {
+          "inputs": {
+            "value": 2
+          },
+          "returns": "scaled"
+        }
+      ],
+      "source_executed": false,
+      "limits": "No decorators, calls, mutation, loops, overloads or runtime/type/name-binding certification. All numeric literals and arithmetic intermediates are restricted to signed 8-bit bounds; native string escapes are excluded."
+    }
+  },
+  "physical_LF_source_hash_matched": true,
+  "source_executed": false
+}

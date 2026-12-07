@@ -1,0 +1,43 @@
+require '/app/backend/lib/documentation/command'
+require 'prism'
+STDOUT.sync = true
+load '/agent/research/docker-model-selection-20261128/resume-04/linear-projection-module.rb.source'
+load '/agent/research/docker-model-selection-20261128/resume-04/literal-code-translation.rb.source'
+c = Documentation::Command.new(ENV.to_h.merge('DOCS_AUDIT' => '1'))
+def c.audit(event, payload); puts JSON.generate(event: event, payload: payload); end
+c.singleton_class.prepend(LinearSyntaxProjection)
+c.singleton_class.prepend(LiteralCodeTranslation)
+if ENV['EVAL_WRITER_ONLY'] == '1'
+  capture = Module.new do
+    define_method(:first_generation_translate) do |english, corrections|
+      throw :writer_captured, { 'en' => english, 'scope' => 'writer-only diagnostic after existing writer mechanical gates; no translation, factual review or publication', 'new_English_generation' => true }
+    end
+  end
+  c.singleton_class.prepend(capture)
+end
+kind = ENV.fetch('EVAL_CASE', 'resource')
+if kind == 'resource'
+  path = 'backend/lib/documentation/command.rb'; files = { path => File.read('/app/' + path) }; symbol = 'fit_model_context'
+else
+  entry = JSON.parse(File.read('/agent/research/docker-model-selection-20261128/resume-04/fresh-cases.json')).fetch(kind)
+  path = entry.fetch('path'); files = { path => entry.fetch('source') }; symbol = entry.fetch('symbol')
+end
+out, err, status = Open3.capture3('python3', '/app/backend/lib/documentation/project_structure.py', stdin_data: JSON.generate(files))
+raise err unless status.success?
+c.instance_variable_set(:@project_structure, JSON.parse(out))
+c.instance_variable_set(:@active_project_identity, { 'name' => 'Native source candidate comparison' })
+all = c.first_generation_cards(files)
+focused = all.select { |_, card| card['symbol'] == symbol }
+cards = kind == 'resource' ? focused : focused.merge(all.reject { |_, card| card['symbol'] == symbol })
+raise 'native source unit absent' if focused.empty?
+topic = c.first_generation_layout(files).fetch('topics')[1]
+index = kind == 'resource' ? 2 : (0...3).find { |i| c.first_generation_unit_cards(topic, cards, i).values.any? { |card| card['symbol'] == symbol } }
+context = c.first_generation_context
+puts JSON.generate(event: 'campaign_source', cards: cards, source_hashes: files.transform_values { |text| c.digest(text) }, identity: c.approved_model_identity(c.model_recovery_lock), configured_thinking: c.model_recovery_lock.dig('runtime', 'thinking'), mode: ENV['EVAL_WRITER_ONLY'] == '1' ? 'writer-only' : 'normal generation/translation/review with experimental compatibility', controller_sources: %w[candidate-native-probe.rb.source linear-projection-module.rb.source literal-code-translation.rb.source].to_h { |name| [name, Digest::SHA256.file('/agent/research/docker-model-selection-20261128/resume-04/' + name).hexdigest] })
+begin
+  feedback = kind == 'resource' ? ['Explain the numerical calculation, rounding and clamping operations explicitly; identify the direction of each written result bound from the expression, separately from input validation. A generic valid-range description is insufficient.'] : ['Explain written parameter defaults and optionality, the material branches and exception conditions, and the exact return transformation. Describe filtering, uniqueness, sorting and limits only where present. Preserve strict versus inclusive comparisons and lower versus upper associations.']
+  result = catch(:writer_captured) { c.first_generation_paragraph(topic, cards, files, context, ENV.fetch('EVAL_RUN'), index, feedback: feedback) }
+  puts JSON.generate(event: 'campaign_unit_result', writer_only: ENV['EVAL_WRITER_ONLY'] == '1', result: result)
+rescue => e
+  puts JSON.generate(event: 'campaign_unit_error', error: e.message, trace: e.backtrace.first(4))
+end

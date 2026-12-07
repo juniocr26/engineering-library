@@ -1,0 +1,26 @@
+{
+  "infra": {
+    "dockerfile": "Existing native ARM64 multi-stage targets preserved; smaller image does not prove lower RAM",
+    "rails": "One Puma process, three threads; no duplicate workers",
+    "postgres": "128MB shared_buffers, 4MB work_mem,100 max connections; no measured benefit for speculative tuning",
+    "frontend": "One Next server; filesystem maxMemoryGenerations already zero; override reverted",
+    "limits": "All services unconstrained below fixed 8321515520 VM capacity; no overly restrictive Ollama cgroup limit",
+    "restart_risk": "Backend entrypoint runs db:prepare catalog:sync; not restarted"
+  },
+  "qwen9": {
+    "decision": "Do not repeat historical equivalent profile without verified memory savings; investigate different batch1 bounded profile only after download complete",
+    "runtime_digest": "56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90",
+    "registry_index_digest": "fdf5fd4cd409881fac86077d7be23e1cb1a4d1c0083108ff81ad557b3dfd7b01",
+    "smaller_quantization": "Official examined tag list does not establish a smaller 9B GGUF quantization; do not download unverified community weights"
+  },
+  "candidate": {
+    "model": "qwen3.5:4b",
+    "provenance": [
+      "https://ollama.com/library/qwen3.5:4b",
+      "https://huggingface.co/Qwen/Qwen3.5-4B"
+    ],
+    "license": "Apache-2.0",
+    "expected_weights_plus_projector_bytes": "approximately 3.3 GB; measured runtime pending",
+    "downloads": "one promising candidate only"
+  }
+}

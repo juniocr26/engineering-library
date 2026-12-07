@@ -1,0 +1,162 @@
+{
+  "checks": {
+    "short_complete_allowed": true,
+    "empty_rejected": true,
+    "wrong_parameter_count_rejected": true,
+    "correct_parameter_count_supported": true,
+    "wrong_literal_result_rejected": true,
+    "correct_literal_result_supported": true
+  },
+  "scope": "Deterministic controls; no model integration or full-book acceptance claim",
+  "structure": {
+    "files": {
+      "sample.py": {
+        "functions": [
+          {
+            "name": "scale",
+            "first": 1,
+            "last": 4,
+            "declaration_facts": {
+              "method": "python-ast-declaration",
+              "source_executed": false,
+              "parameters": [
+                "value",
+                "factor"
+              ],
+              "positional_parameters": [
+                "value",
+                "factor"
+              ],
+              "required_positional_count": 2,
+              "vararg": null,
+              "kwarg": null,
+              "signature": "value, factor",
+              "returns": [
+                {
+                  "line": 3,
+                  "expression": "0"
+                },
+                {
+                  "line": 4,
+                  "expression": "value * factor"
+                }
+              ],
+              "conditions": [
+                {
+                  "line": 2,
+                  "expression": "value < 0"
+                }
+              ],
+              "limits": "Written declaration and expressions only; decorators, dynamic binding, input types and runtime success are not certified."
+            },
+            "caught_exception_identifiers": [],
+            "direct_return_mapping_identifiers": [],
+            "lexical_calls": [],
+            "raised_errors": [],
+            "closed_examples": {
+              "profile": "closed integer/string branch expressions, illustrative static cases only",
+              "source_sha256": "bd4862bddbec3e3b640b66aa0b9795ad955cb29aa033d702a872d3712cbac283",
+              "parameters": [
+                "value",
+                "factor"
+              ],
+              "guard": "value < 0",
+              "cases": [
+                {
+                  "inputs": {
+                    "value": -2,
+                    "factor": -2
+                  },
+                  "returns": 0
+                },
+                {
+                  "inputs": {
+                    "value": -2,
+                    "factor": 0
+                  },
+                  "returns": 0
+                },
+                {
+                  "inputs": {
+                    "value": -2,
+                    "factor": 2
+                  },
+                  "returns": 0
+                },
+                {
+                  "inputs": {
+                    "value": 0,
+                    "factor": -2
+                  },
+                  "returns": 0
+                },
+                {
+                  "inputs": {
+                    "value": 0,
+                    "factor": 0
+                  },
+                  "returns": 0
+                },
+                {
+                  "inputs": {
+                    "value": 0,
+                    "factor": 2
+                  },
+                  "returns": 0
+                },
+                {
+                  "inputs": {
+                    "value": 2,
+                    "factor": -2
+                  },
+                  "returns": -4
+                },
+                {
+                  "inputs": {
+                    "value": 2,
+                    "factor": 0
+                  },
+                  "returns": 0
+                },
+                {
+                  "inputs": {
+                    "value": 2,
+                    "factor": 2
+                  },
+                  "returns": 4
+                }
+              ],
+              "guard_true_case_indices": [
+                0,
+                1,
+                2
+              ],
+              "source_executed": false,
+              "limits": "All ordinary guard/return expressions are checked, including unsampled branches; decorators, expression calls, mutation, loops and overloads are excluded. Guarded raises record only written identifiers. No runtime/type/name-binding certification. Numeric literals and derived-case arithmetic intermediates use signed 8-bit bounds; native string escapes, rune/character literals and mixed-type comparisons are excluded."
+            }
+          }
+        ],
+        "imports": [],
+        "module_facts": {
+          "method": "python-ast-module-syntax",
+          "source_executed": false,
+          "source_sha256": "bd4862bddbec3e3b640b66aa0b9795ad955cb29aa033d702a872d3712cbac283",
+          "declarations": [],
+          "limits": "Written assignments and imports only; dependency availability, configuration overrides and evaluated values are not certified."
+        }
+      }
+    },
+    "predicates": [],
+    "skip_guards": [],
+    "layout_producer": {
+      "path": "backend/lib/documentation/python_structure.py",
+      "sha256": "d9d7da9ad2662f39c9b43a424bfb6b934f4c755032c2d3a1c04bc77f7b1f376f",
+      "role": "existing source range, caught-exception and direct-return mapping analysis consumed by project retrieval"
+    },
+    "closed_examples_producer": {
+      "path": "backend/lib/documentation/source_contracts.py",
+      "sha256": "db27b4c0fe06110492652ad5a84d26326d5e3b1b1f6cbc4af1fb92cdecbaa4cb",
+      "source_executed": false
+    }
+  }
+}

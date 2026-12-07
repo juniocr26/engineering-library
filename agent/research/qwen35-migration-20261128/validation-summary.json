@@ -1,0 +1,61 @@
+{
+  "status": "PARTIAL",
+  "activation": false,
+  "active_primary": "llama3.2:3b",
+  "blocker": "Two Qwen runner failures; cgroup oom_kill=2. No approved operational profile in unchanged Docker 7.75GiB CPU-only runtime.",
+  "llama": {
+    "json_valid": true,
+    "total_seconds": 23.84896801,
+    "tokens_per_second": 3.556085544008485,
+    "result": {
+      "en": "Chapter: Understanding the `choose` Function",
+      "pt-br": "Cap\u00edtulo: Entendendo a Fun\u00e7\u00e3o `choose`"
+    },
+    "semantic_acceptance": false,
+    "limitation": "Only titles returned, requested technical explanations omitted. Single synthetic diagnostic, not a quality benchmark. Prompt source contains escaped newlines; not a faithful source acquisition benchmark."
+  },
+  "qwen": {
+    "inference_success": false,
+    "latencies_seconds": [
+      18.770690667,
+      32.32357725
+    ],
+    "quality_comparison": "Not possible; no successful Qwen response",
+    "knowledge_consumption": "Not demonstrated; only existing context assembly demonstrated with Llama",
+    "thinking": "false in both probes",
+    "keep_alive": 0,
+    "concurrency": 1,
+    "profiles": [
+      {
+        "num_ctx": 4096,
+        "num_predict": 32,
+        "num_thread": 4
+      },
+      {
+        "num_ctx": 1024,
+        "effective_context": 2048,
+        "num_batch": 32,
+        "num_predict": 32,
+        "num_thread": 2
+      }
+    ],
+    "production_profile": null
+  },
+  "integration_guard": "Actual Command#verify_model_identity rejects Qwen under current Llama approval; no accidental fallback or activation",
+  "recovery": {
+    "status": "verified",
+    "model": "qwen3.5:9b",
+    "digest": "fdf5fd4cd409881fac86077d7be23e1cb1a4d1c0083108ff81ad557b3dfd7b01",
+    "model_bytes": 6550827108,
+    "parts": 171,
+    "largest_part_bytes": 40000000,
+    "lock": "agent/recovery/model-artifacts/fdf5fd4cd409881fac86077d7be23e1cb1a4d1c0083108ff81ad557b3dfd7b01/manifest.json",
+    "bundle": "agent/recovery/model-artifacts/fdf5fd4cd409881fac86077d7be23e1cb1a4d1c0083108ff81ad557b3dfd7b01/partitioned-40mb-v2",
+    "reconstruction": "/private/tmp/engineering-library-qwen-recovery-20261128",
+    "byte_for_byte": true,
+    "sha256_verified": true,
+    "recovered_inference": false
+  },
+  "remote_recovery_verified": false,
+  "pending_authorization": "Separate owner decision on runtime resource/infrastructure change before any further Qwen load. No infrastructure change performed."
+}

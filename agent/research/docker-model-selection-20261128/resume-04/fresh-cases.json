@@ -1,0 +1,22 @@
+{
+  "reversed": {
+    "path": "src/window.rb",
+    "symbol": "window_size",
+    "source": "def window_size(value = 37, lower = 9, upper = 81)\n  raise ArgumentError, \"inverted range\" if lower > upper\n  [[value, upper].min, lower].max\nend\n"
+  },
+  "collection": {
+    "path": "src/jobs.py",
+    "symbol": "choose_jobs",
+    "source": "def choose_jobs(values, enabled=True, limit=4):\n    if not enabled:\n        return []\n    names = {value.strip() for value in values if value.startswith(\"job:\")}\n    return sorted(names)[:limit]\n"
+  },
+  "exception": {
+    "path": "src/policy.py",
+    "symbol": "read_limit",
+    "source": "def read_limit(settings, fallback=12):\n    try:\n        value = int(settings[\"limit\"])\n    except (KeyError, ValueError):\n        return fallback\n    if value < 0:\n        raise ValueError(\"negative limit\")\n    return min(value, 96)\n"
+  },
+  "javascript": {
+    "path": "src/endpoint.js",
+    "symbol": "selectEndpoint",
+    "source": "function selectEndpoint(config, localOnly = false) {\n  if (localOnly) return \"local\";\n  if (!config.endpoint) throw new Error(\"missing endpoint\");\n  return config.endpoint;\n}\n"
+  }
+}

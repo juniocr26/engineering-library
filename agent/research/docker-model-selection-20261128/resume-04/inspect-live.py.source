@@ -1,0 +1,9 @@
+import json, sys, datetime
+from pathlib import Path
+p = Path('agent/research/docker-model-selection-20261128/resume-04')
+name = sys.argv[1]
+rows = [json.loads(line) for line in (p / (name + '-pipeline.ndjson')).read_text().splitlines() if line.strip()]
+responses = [json.loads(row['payload']['body']) for row in rows if row.get('event') == 'model_response']
+requests = [row['payload'] for row in rows if row.get('event') == 'model_request']
+result = {'at': datetime.datetime.now(datetime.timezone.utc).isoformat(), 'run': name, 'events': len(rows), 'last_event': rows[-1]['event'], 'response_count': len(responses), 'current_stage': list(requests[-1].get('format', {}).get('properties', {})) if requests else None, 'options': requests[-1].get('options') if requests else None, 'latest_response': responses[-1] if responses else None, 'terminal': [row for row in rows if row.get('event') in ['campaign_unit_result', 'campaign_unit_error']]}
+print(json.dumps(result, indent=2, ensure_ascii=False))

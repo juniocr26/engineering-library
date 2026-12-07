@@ -1,0 +1,135 @@
+{
+  "latest_checkpoint": "agent/research/makedocs-reliability-20261127/checkpoint-22-type-evidence-and-roles.json",
+  "existing_summary": [
+    {
+      "name": "parameters",
+      "status": "accepted",
+      "candidate": {
+        "en": "The `scale` function takes two inputs, `value` and `factor`, and returns the product of `value` and `factor`. If `value` is less than 0, it returns 0. This function is a simple scaling function that can be used to adjust the magnitude of a value based on a given factor. The `scale` function is responsible for performing this scaling operation and is called by the caller, not the other way around. The `scale` function's written output is its return value, which can be either `0` or the product of `value` and `factor`.",
+        "evidence_ids": [
+          "S1"
+        ],
+        "pt_br": "A fun\u00e7\u00e3o `scale` recebe dois par\u00e2metros, `value` e `factor`, e retorna o produto de `value` e `factor`. Se `value` for menor que 0, ela retorna 0. Essa fun\u00e7\u00e3o \u00e9 uma simples fun\u00e7\u00e3o de escalagem que pode ser usada para ajustar a magnitude de um valor com base em um fator dado. A fun\u00e7\u00e3o `scale` \u00e9 respons\u00e1vel por realizar essa opera\u00e7\u00e3o de escalagem e \u00e9 chamada pelo chamador, n\u00e3o o outro modo. A sa\u00edda escrita da fun\u00e7\u00e3o `scale` \u00e9 seu valor de retorno, que pode ser `0` ou o produto de `value` e `factor`."
+      }
+    },
+    {
+      "name": "literal",
+      "status": "accepted",
+      "candidate": {
+        "en": "The `label` function takes a single integer `value` as input and returns a string. For example, when `value` is 0, it returns the string `'empty'`, and for any other value, it returns the string `'present'`. This is demonstrated by the call `label(0)`, which returns the string `'empty'`.",
+        "evidence_ids": [
+          "S1"
+        ],
+        "pt_br": "A fun\u00e7\u00e3o `label` recebe um \u00fanico inteiro `value` como entrada e retorna uma string. Por exemplo, quando `value` \u00e9 0, ela retorna a string `'empty'`, e para qualquer outro valor, ela retorna a string `'present'`. Isso \u00e9 demonstrado pela chamada `label(0)`, que retorna a string `'empty'`."
+      }
+    },
+    {
+      "name": "branch",
+      "status": "rejected",
+      "error": "unchanged rejected paragraph repeated: internals/components/1; retries stopped and evidence preserved"
+    },
+    {
+      "name": "call",
+      "status": "accepted",
+      "candidate": {
+        "en": "The `normalize` function takes a `value` and returns the result of `clamp(value)`. It does not have any conditional branches. Instead, it directly applies the `clamp` function to its input, effectively transforming the `value` into a clamped version. The `clamp` function is not called conditionally, but rather as a direct transformation of the input `value`. The `normalize` function does not establish any boundary or condition, it simply applies the `clamp` function to its input.",
+        "evidence_ids": [
+          "S2"
+        ],
+        "pt_br": "A fun\u00e7\u00e3o `normalize` recebe um `value` e retorna o resultado da `clamp(value)`. Ela n\u00e3o tem nenhuma ramifica\u00e7\u00e3o condicional. Em vez disso, ela aplica diretamente a fun\u00e7\u00e3o `clamp` ao seu entrada, transformando o `value` em uma vers\u00e3o clampada. A fun\u00e7\u00e3o `clamp` n\u00e3o \u00e9 chamada condicionalmente, mas sim como uma transforma\u00e7\u00e3o direta do entrada `value`. A fun\u00e7\u00e3o `normalize` n\u00e3o estabelece nenhum limiar ou condi\u00e7\u00e3o, ela simplesmente aplica a fun\u00e7\u00e3o `clamp` ao seu entrada."
+      }
+    },
+    {
+      "name": "configuration",
+      "status": "accepted",
+      "candidate": {
+        "en": "The `bounded` function is a simple bounded function that takes a single input `value` and returns either the input `value` if it's within a certain limit or the limit itself if the input exceeds it. The limit is declared as `LIMIT = 7` and is used in the `if` condition to check if the input `value` is greater than the limit. If the input is within the limit, the function returns the input `value`. If the input exceeds the limit, the function returns the limit `7`. The `bounded` function does not delegate any output to its caller, it simply returns its own output.",
+        "evidence_ids": [
+          "S1",
+          "S2"
+        ],
+        "pt_br": "A fun\u00e7\u00e3o `bounded` \u00e9 uma fun\u00e7\u00e3o simples com limites que recebe um \u00fanico entrada `value` e retorna, seja a entrada `value` se estiver dentro de um determinado limite ou o limite mesmo se a entrada ultrapassar. O limite \u00e9 declarado como `LIMIT = 7` e \u00e9 utilizado na condi\u00e7\u00e3o `if` para verificar se a entrada `value` \u00e9 maior que o limite. Se a entrada estiver dentro do limite, a fun\u00e7\u00e3o retorna a entrada `value`. Se a entrada ultrapassar o limite, a fun\u00e7\u00e3o retorna o limite `7`. A fun\u00e7\u00e3o `bounded` n\u00e3o delega nenhum resultado para o chamador, simplesmente retornando seu pr\u00f3prio resultado."
+      }
+    },
+    {
+      "name": "architecture",
+      "status": "accepted",
+      "candidate": {
+        "en": "The `main` function is responsible for calling the `clamp` function with a single input `value`. It returns the result of the `clamp` function call, which is the `clamp(value)` expression. The `main` function does not modify the input `value` and simply delegates its output to the `clamp` function. The `main` function is the caller, and the `clamp` function is the callee. The `main` function takes a single input `value` and returns the result of the `clamp` function call, which is the `clamp(value)` expression.",
+        "evidence_ids": [
+          "S2",
+          "S1"
+        ],
+        "pt_br": "A fun\u00e7\u00e3o `main` \u00e9 respons\u00e1vel por chamar a fun\u00e7\u00e3o `clamp` com um \u00fanico par\u00e2metro `value`. Ela retorna o resultado da chamada da fun\u00e7\u00e3o `clamp`, que \u00e9 a express\u00e3o `clamp(value)`. A fun\u00e7\u00e3o `main` n\u00e3o muda o par\u00e2metro `value` e simplesmente delega seu resultado para a fun\u00e7\u00e3o `clamp`. A fun\u00e7\u00e3o `main` \u00e9 o chamador, e a fun\u00e7\u00e3o `clamp` \u00e9 a chamada. A fun\u00e7\u00e3o `main` recebe um \u00fanico par\u00e2metro `value` e retorna o resultado da chamada da fun\u00e7\u00e3o `clamp`, que \u00e9 a express\u00e3o `clamp(value)`."
+      }
+    }
+  ],
+  "files": [
+    {
+      "path": "backend/storage/makedocs/evaluations/units-evidence-20261128-focused6/architecture/generation-events.ndjson",
+      "size": 28848,
+      "sha256": "12f8937732936da51075889c57293d3e8db12d2ba4893eb9485b7ab388d313fa"
+    },
+    {
+      "path": "backend/storage/makedocs/evaluations/units-evidence-20261128-focused6/architecture/source.json",
+      "size": 7228,
+      "sha256": "9ecb71bb400c364f2034479ce2c7f47829b74bffe0b71be7cdfef58ef61a57e2"
+    },
+    {
+      "path": "backend/storage/makedocs/evaluations/units-evidence-20261128-focused6/branch/generation-events.ndjson",
+      "size": 19700,
+      "sha256": "3c05ca54d159dbe32c87e7e289fa99a6ac3cf67cb1a233c9a1d154d4dd6b7163"
+    },
+    {
+      "path": "backend/storage/makedocs/evaluations/units-evidence-20261128-focused6/branch/source.json",
+      "size": 5422,
+      "sha256": "65724d769d551ec235f8f13929fc4f1b885d718065a3b91b55e68caf79d2027e"
+    },
+    {
+      "path": "backend/storage/makedocs/evaluations/units-evidence-20261128-focused6/call/generation-events.ndjson",
+      "size": 27679,
+      "sha256": "90e4276d328dff7ae6e390d54bdd9f2d48ea82632089b13b3589ed2a4104193d"
+    },
+    {
+      "path": "backend/storage/makedocs/evaluations/units-evidence-20261128-focused6/call/source.json",
+      "size": 7248,
+      "sha256": "d2a38c58a44f5c122647376bf01edffc5b8f671a0da7714daec6d4bb785bd60e"
+    },
+    {
+      "path": "backend/storage/makedocs/evaluations/units-evidence-20261128-focused6/configuration/generation-events.ndjson",
+      "size": 28965,
+      "sha256": "c5790bcb8e75dd7311f0321240a9137459705e1d5258fc770307569a4d12246a"
+    },
+    {
+      "path": "backend/storage/makedocs/evaluations/units-evidence-20261128-focused6/configuration/source.json",
+      "size": 3483,
+      "sha256": "4dae062981b3bf4ab98ba8fab8f90246fbd1c6e5474c0a528219174b206de248"
+    },
+    {
+      "path": "backend/storage/makedocs/evaluations/units-evidence-20261128-focused6/literal/generation-events.ndjson",
+      "size": 28262,
+      "sha256": "da0ed1b3824560dca45ae6f48eb4e299b6a127602c6c1b6aab5663b9bceee352"
+    },
+    {
+      "path": "backend/storage/makedocs/evaluations/units-evidence-20261128-focused6/literal/source.json",
+      "size": 5509,
+      "sha256": "f76245fc470ff252279bbc06f4748a7a310195de0b76c2e37c61d9cd5798c789"
+    },
+    {
+      "path": "backend/storage/makedocs/evaluations/units-evidence-20261128-focused6/parameters/generation-events.ndjson",
+      "size": 29841,
+      "sha256": "6546be2ac5b1b2ba8340feb881059d8fc5f6ec48abcd34cf573eb9a0c119871d"
+    },
+    {
+      "path": "backend/storage/makedocs/evaluations/units-evidence-20261128-focused6/parameters/source.json",
+      "size": 7771,
+      "sha256": "61c79b8c44a4a2205888d378b6202af972f8852ab929fd4b95212ebeca958016"
+    },
+    {
+      "path": "backend/storage/makedocs/evaluations/units-evidence-20261128-focused6/summary.json",
+      "size": 5830,
+      "sha256": "f1035d9fc035d80997682b653b10cd9f6617cc9d37413bb2117402890a1cc2f8"
+    }
+  ],
+  "campaign_action": "read only; existing evidence preserved; no runs restarted"
+}

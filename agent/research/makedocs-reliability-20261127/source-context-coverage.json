@@ -1,0 +1,21 @@
+{
+  "at": "2026-11-27T20:27:49.964708+00:00",
+  "command": [
+    "docker",
+    "compose",
+    "exec",
+    "-T",
+    "backend",
+    "bundle",
+    "exec",
+    "ruby",
+    "-Ilib",
+    "-rjson",
+    "-"
+  ],
+  "temporary_control_source": "require 'documentation/command'\nc=Documentation::Command.new\nresults={}\n{'python'=>'py','rust'=>'rs'}.each do |language,ext|\n files={\"main.#{ext}\"=>File.read(\"storage/makedocs/validation-sources/validation-#{language}-r1/main.#{ext}\")}\n out,err,status=Open3.capture3('python3','lib/documentation/project_structure.py',stdin_data:JSON.generate(files));raise err unless status.success?\n c.instance_variable_set(:@project_structure,JSON.parse(out));cards=c.send(:first_generation_cards,files)\n covered=cards.values.flat_map{|card|(card['first']..card['last']).to_a}.uniq.sort\n raise 'source coverage gap' unless covered==(1..files.values.first.lines.size).to_a\n results[language]={cards:cards.transform_values{|v|v.slice('first','last','symbol','scope')},all_physical_lines_covered:true}\nend\nputs JSON.generate(results)\n",
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "-:9:in 'block in <main>': source coverage gap (RuntimeError)\n\tfrom -:4:in 'Hash#each'\n\tfrom -:4:in '<main>'\n",
+  "source_executed": false
+}

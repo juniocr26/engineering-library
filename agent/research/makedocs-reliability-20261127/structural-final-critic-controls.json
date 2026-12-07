@@ -1,0 +1,496 @@
+{
+  "scope": "Deterministic replay of an actual archived Ollama review; not mocked inference as final generation acceptance",
+  "historical_defect": {
+    "claim_id": "EN_P3",
+    "source_anchor_id": "S3_L8",
+    "reason": "label function returns empty string for input 0, not just empty"
+  },
+  "source_proof": {
+    "claims": [
+      {
+        "claim": "label(0) returns empty string",
+        "evidence_id": "S3",
+        "path": "main.go",
+        "first": 7,
+        "last": 10,
+        "source_sha256": "7757bc9136b66e915d867cdd3be9f33d022cef323080ec4dbb870f8d96b028cf",
+        "method": "closed-static-string-emptiness",
+        "status": "contradicted",
+        "expected": "\"empty\"",
+        "expected_empty_string": false,
+        "actual_empty_string_claim": true,
+        "uncertainty": "All ordinary guard/return expressions are checked, including unsampled branches; decorators, expression calls, mutation, loops and overloads are excluded. Guarded raises record only written identifiers. No runtime/type/name-binding certification. Numeric literals and derived-case arithmetic intermediates use signed 8-bit bounds; native string escapes, rune/character literals and mixed-type comparisons are excluded."
+      }
+    ],
+    "signature_constraints": [],
+    "issues": [
+      "{\"claim\":\"label(0) returns empty string\",\"evidence_id\":\"S3\",\"path\":\"main.go\",\"first\":7,\"last\":10,\"source_sha256\":\"7757bc9136b66e915d867cdd3be9f33d022cef323080ec4dbb870f8d96b028cf\",\"method\":\"closed-static-string-emptiness\",\"status\":\"contradicted\",\"expected\":\"\\\"empty\\\"\",\"expected_empty_string\":false,\"actual_empty_string_claim\":true,\"uncertainty\":\"All ordinary guard/return expressions are checked, including unsampled branches; decorators, expression calls, mutation, loops and overloads are excluded. Guarded raises record only written identifiers. No runtime/type/name-binding certification. Numeric literals and derived-case arithmetic intermediates use signed 8-bit bounds; native string escapes, rune/character literals and mixed-type comparisons are excluded.\"}"
+    ],
+    "unverified_prose": true,
+    "scope": "Explicit closed call/results, named one-input string-emptiness claims and refutable sign guarantees only; remaining prose requires independent source review. Static examples do not certify arbitrary runtime semantics."
+  },
+  "bounded_review_calls": 2,
+  "candidate_not_rewritten": true,
+  "blocked": true,
+  "audits": [
+    {
+      "event": "project_review_knowledge",
+      "payload": {
+        "path": "research/final-intensive-20261121/documentation-done-v3.json",
+        "sha256": "4544c3423c40e678392bbbf5a171d6df199b302d7774e0bf420bca16b53697a7",
+        "stage": "first-generation-independent-review",
+        "applied_gate_ids": [
+          "G2",
+          "G3",
+          "G4",
+          "G5",
+          "G6"
+        ],
+        "caller_enforced_gates": [
+          "G1",
+          "G7",
+          "G8",
+          "G9"
+        ]
+      }
+    },
+    {
+      "event": "first_generation_review_claim_ledger",
+      "payload": {
+        "paragraphs": {
+          "EN_P1": {
+            "language": "en",
+            "text": "The `main` function serves as the entrypoint of the program, initiating the execution of the `scale` function with arguments `3` and `2`. The `scale` function takes two `int` values as input and returns their product, with a special case for negative factors that return `0`. This data flow is defined by the source code, not inferred from runtime behavior.",
+            "evidence_ids": [
+              "S4"
+            ]
+          },
+          "EN_P2": {
+            "language": "en",
+            "text": "When the `scale` function encounters a negative factor, it branches to a specific return value of `0`. Conversely, when the factor is non-negative, the function returns the product of the input value and the factor. This conditional behavior is explicitly defined in the source code, with concrete examples illustrating the symbolic results of these branches.",
+            "evidence_ids": [
+              "S2"
+            ]
+          },
+          "EN_P3": {
+            "language": "en",
+            "text": "To verify the correctness of the `label` function, consider the input `0`. According to the source code, this input returns the string `'empty'`. We can test this behavior by calling `label(0)` and verifying that the returned string matches the expected result. This concrete example demonstrates the source-defined behavior of the `label` function.",
+            "evidence_ids": [
+              "S3"
+            ]
+          },
+          "PT_BR_P4": {
+            "language": "pt_br",
+            "text": "A função `main` atua como ponto de entrada do programa, iniciando a execução da função `scale` com os argumentos `3` e `2`. A função `scale` recebe dois valores `int` como entrada e retorna o produto, com um caso especial para fatores negativos que retornam `0`. Esse fluxo de dados é definido pela fonte, não é inferido do comportamento de execução.",
+            "evidence_ids": [
+              "S4"
+            ]
+          },
+          "PT_BR_P5": {
+            "language": "pt_br",
+            "text": "Quando a função `scale` encontra um fator negativo, ela se ramifica para um valor de retorno específico de `0`. Já quando o fator é não negativo, a função retorna o produto da entrada e do fator. Esse comportamento condicional é explicitamente definido na fonte, com exemplos concretos que ilustram os resultados simbólicos dessas ramificações.",
+            "evidence_ids": [
+              "S2"
+            ]
+          },
+          "PT_BR_P6": {
+            "language": "pt_br",
+            "text": "Para verificar a correção da função `label`, considere o entrada `0`. De acordo com a fonte, esse entrada retorna a string `'empty'`. Podemos testar esse comportamento chamando a função `label(0)` e verificando que o resultado retornado coincide com o resultado esperado. Esse exemplo concreto demonstra o comportamento fonte-definido da função `label`.",
+            "evidence_ids": [
+              "S3"
+            ]
+          }
+        },
+        "verification": {
+          "EN_P1": {
+            "claims": [],
+            "signature_constraints": [],
+            "issues": [],
+            "unverified_prose": true,
+            "scope": "Explicit closed call/results, named one-input string-emptiness claims and refutable sign guarantees only; remaining prose requires independent source review. Static examples do not certify arbitrary runtime semantics."
+          },
+          "EN_P2": {
+            "claims": [],
+            "signature_constraints": [],
+            "issues": [],
+            "unverified_prose": true,
+            "scope": "Explicit closed call/results, named one-input string-emptiness claims and refutable sign guarantees only; remaining prose requires independent source review. Static examples do not certify arbitrary runtime semantics."
+          },
+          "EN_P3": {
+            "claims": [],
+            "signature_constraints": [],
+            "issues": [],
+            "unverified_prose": true,
+            "scope": "Explicit closed call/results, named one-input string-emptiness claims and refutable sign guarantees only; remaining prose requires independent source review. Static examples do not certify arbitrary runtime semantics."
+          },
+          "PT_BR_P4": {
+            "claims": [],
+            "signature_constraints": [],
+            "issues": [],
+            "unverified_prose": true,
+            "scope": "Explicit closed call/results, named one-input string-emptiness claims and refutable sign guarantees only; remaining prose requires independent source review. Static examples do not certify arbitrary runtime semantics."
+          },
+          "PT_BR_P5": {
+            "claims": [],
+            "signature_constraints": [],
+            "issues": [],
+            "unverified_prose": true,
+            "scope": "Explicit closed call/results, named one-input string-emptiness claims and refutable sign guarantees only; remaining prose requires independent source review. Static examples do not certify arbitrary runtime semantics."
+          },
+          "PT_BR_P6": {
+            "claims": [],
+            "signature_constraints": [],
+            "issues": [],
+            "unverified_prose": true,
+            "scope": "Explicit closed call/results, named one-input string-emptiness claims and refutable sign guarantees only; remaining prose requires independent source review. Static examples do not certify arbitrary runtime semantics."
+          }
+        }
+      }
+    },
+    {
+      "event": "first_generation_review",
+      "payload": {
+        "attempt": 1,
+        "valid_contract": false,
+        "contract_problems": [
+          "Reviewer source statement contradicts deterministic evidence: [{\"claim\":\"label(0) returns empty string\",\"evidence_id\":\"S3\",\"path\":\"main.go\",\"first\":7,\"last\":10,\"source_sha256\":\"7757bc9136b66e915d867cdd3be9f33d022cef323080ec4dbb870f8d96b028cf\",\"method\":\"closed-static-string-emptiness\",\"status\":\"contradicted\",\"expected\":\"\\\"empty\\\"\",\"expected_empty_string\":false,\"actual_empty_string_claim\":true,\"uncertainty\":\"All ordinary guard/return expressions are checked, including unsampled branches; decorators, expression calls, mutation, loops and overloads are excluded. Guarded raises record only written identifiers. No runtime/type/name-binding certification. Numeric literals and derived-case arithmetic intermediates use signed 8-bit bounds; native string escapes, rune/character literals and mixed-type comparisons are excluded.\"}]"
+        ],
+        "claim_paragraphs": {
+          "EN_P1": {
+            "language": "en",
+            "text": "The `main` function serves as the entrypoint of the program, initiating the execution of the `scale` function with arguments `3` and `2`. The `scale` function takes two `int` values as input and returns their product, with a special case for negative factors that return `0`. This data flow is defined by the source code, not inferred from runtime behavior.",
+            "evidence_ids": [
+              "S4"
+            ]
+          },
+          "EN_P2": {
+            "language": "en",
+            "text": "When the `scale` function encounters a negative factor, it branches to a specific return value of `0`. Conversely, when the factor is non-negative, the function returns the product of the input value and the factor. This conditional behavior is explicitly defined in the source code, with concrete examples illustrating the symbolic results of these branches.",
+            "evidence_ids": [
+              "S2"
+            ]
+          },
+          "EN_P3": {
+            "language": "en",
+            "text": "To verify the correctness of the `label` function, consider the input `0`. According to the source code, this input returns the string `'empty'`. We can test this behavior by calling `label(0)` and verifying that the returned string matches the expected result. This concrete example demonstrates the source-defined behavior of the `label` function.",
+            "evidence_ids": [
+              "S3"
+            ]
+          },
+          "PT_BR_P4": {
+            "language": "pt_br",
+            "text": "A função `main` atua como ponto de entrada do programa, iniciando a execução da função `scale` com os argumentos `3` e `2`. A função `scale` recebe dois valores `int` como entrada e retorna o produto, com um caso especial para fatores negativos que retornam `0`. Esse fluxo de dados é definido pela fonte, não é inferido do comportamento de execução.",
+            "evidence_ids": [
+              "S4"
+            ]
+          },
+          "PT_BR_P5": {
+            "language": "pt_br",
+            "text": "Quando a função `scale` encontra um fator negativo, ela se ramifica para um valor de retorno específico de `0`. Já quando o fator é não negativo, a função retorna o produto da entrada e do fator. Esse comportamento condicional é explicitamente definido na fonte, com exemplos concretos que ilustram os resultados simbólicos dessas ramificações.",
+            "evidence_ids": [
+              "S2"
+            ]
+          },
+          "PT_BR_P6": {
+            "language": "pt_br",
+            "text": "Para verificar a correção da função `label`, considere o entrada `0`. De acordo com a fonte, esse entrada retorna a string `'empty'`. Podemos testar esse comportamento chamando a função `label(0)` e verificando que o resultado retornado coincide com o resultado esperado. Esse exemplo concreto demonstra o comportamento fonte-definido da função `label`.",
+            "evidence_ids": [
+              "S3"
+            ]
+          }
+        },
+        "source_anchors": {
+          "S1_L1": {
+            "evidence_id": "S1",
+            "line": 1,
+            "text": "package main"
+          },
+          "S1_L2": {
+            "evidence_id": "S1",
+            "line": 2,
+            "text": "import \"fmt\""
+          },
+          "S2_L3": {
+            "evidence_id": "S2",
+            "line": 3,
+            "text": "func scale(value int, factor int) int {"
+          },
+          "S2_L4": {
+            "evidence_id": "S2",
+            "line": 4,
+            "text": "if factor < 0 { return 0 }"
+          },
+          "S2_L5": {
+            "evidence_id": "S2",
+            "line": 5,
+            "text": "return value * factor"
+          },
+          "S3_L7": {
+            "evidence_id": "S3",
+            "line": 7,
+            "text": "func label(value int) string {"
+          },
+          "S3_L8": {
+            "evidence_id": "S3",
+            "line": 8,
+            "text": "if value == 0 { return \"empty\" }"
+          },
+          "S3_L9": {
+            "evidence_id": "S3",
+            "line": 9,
+            "text": "return \"scaled\""
+          },
+          "S4_L11": {
+            "evidence_id": "S4",
+            "line": 11,
+            "text": "func main() {"
+          },
+          "S4_L12": {
+            "evidence_id": "S4",
+            "line": 12,
+            "text": "result := scale(3, 2)"
+          },
+          "S4_L13": {
+            "evidence_id": "S4",
+            "line": 13,
+            "text": "fmt.Println(label(result), result)"
+          }
+        },
+        "result": {
+          "defects": [
+            {
+              "claim_id": "EN_P1",
+              "source_anchor_id": "S4_L12",
+              "reason": "scale function returns product of input value and factor, not just the factor"
+            },
+            {
+              "claim_id": "EN_P2",
+              "source_anchor_id": "S2_L5",
+              "reason": "scale function returns 0 when factor is negative, not just 0"
+            },
+            {
+              "claim_id": "EN_P3",
+              "source_anchor_id": "S3_L8",
+              "reason": "label function returns empty string for input 0, not just empty"
+            },
+            {
+              "claim_id": "PT_BR_P4",
+              "source_anchor_id": "S4_L12",
+              "reason": "scale function returns product of input value and factor, not just the factor"
+            }
+          ],
+          "source_anchor_id": "S4_L12",
+          "verdict": "rejected"
+        }
+      }
+    },
+    {
+      "event": "first_generation_review",
+      "payload": {
+        "attempt": 2,
+        "valid_contract": false,
+        "contract_problems": [
+          "Reviewer source statement contradicts deterministic evidence: [{\"claim\":\"label(0) returns empty string\",\"evidence_id\":\"S3\",\"path\":\"main.go\",\"first\":7,\"last\":10,\"source_sha256\":\"7757bc9136b66e915d867cdd3be9f33d022cef323080ec4dbb870f8d96b028cf\",\"method\":\"closed-static-string-emptiness\",\"status\":\"contradicted\",\"expected\":\"\\\"empty\\\"\",\"expected_empty_string\":false,\"actual_empty_string_claim\":true,\"uncertainty\":\"All ordinary guard/return expressions are checked, including unsampled branches; decorators, expression calls, mutation, loops and overloads are excluded. Guarded raises record only written identifiers. No runtime/type/name-binding certification. Numeric literals and derived-case arithmetic intermediates use signed 8-bit bounds; native string escapes, rune/character literals and mixed-type comparisons are excluded.\"}]"
+        ],
+        "claim_paragraphs": {
+          "EN_P1": {
+            "language": "en",
+            "text": "The `main` function serves as the entrypoint of the program, initiating the execution of the `scale` function with arguments `3` and `2`. The `scale` function takes two `int` values as input and returns their product, with a special case for negative factors that return `0`. This data flow is defined by the source code, not inferred from runtime behavior.",
+            "evidence_ids": [
+              "S4"
+            ]
+          },
+          "EN_P2": {
+            "language": "en",
+            "text": "When the `scale` function encounters a negative factor, it branches to a specific return value of `0`. Conversely, when the factor is non-negative, the function returns the product of the input value and the factor. This conditional behavior is explicitly defined in the source code, with concrete examples illustrating the symbolic results of these branches.",
+            "evidence_ids": [
+              "S2"
+            ]
+          },
+          "EN_P3": {
+            "language": "en",
+            "text": "To verify the correctness of the `label` function, consider the input `0`. According to the source code, this input returns the string `'empty'`. We can test this behavior by calling `label(0)` and verifying that the returned string matches the expected result. This concrete example demonstrates the source-defined behavior of the `label` function.",
+            "evidence_ids": [
+              "S3"
+            ]
+          },
+          "PT_BR_P4": {
+            "language": "pt_br",
+            "text": "A função `main` atua como ponto de entrada do programa, iniciando a execução da função `scale` com os argumentos `3` e `2`. A função `scale` recebe dois valores `int` como entrada e retorna o produto, com um caso especial para fatores negativos que retornam `0`. Esse fluxo de dados é definido pela fonte, não é inferido do comportamento de execução.",
+            "evidence_ids": [
+              "S4"
+            ]
+          },
+          "PT_BR_P5": {
+            "language": "pt_br",
+            "text": "Quando a função `scale` encontra um fator negativo, ela se ramifica para um valor de retorno específico de `0`. Já quando o fator é não negativo, a função retorna o produto da entrada e do fator. Esse comportamento condicional é explicitamente definido na fonte, com exemplos concretos que ilustram os resultados simbólicos dessas ramificações.",
+            "evidence_ids": [
+              "S2"
+            ]
+          },
+          "PT_BR_P6": {
+            "language": "pt_br",
+            "text": "Para verificar a correção da função `label`, considere o entrada `0`. De acordo com a fonte, esse entrada retorna a string `'empty'`. Podemos testar esse comportamento chamando a função `label(0)` e verificando que o resultado retornado coincide com o resultado esperado. Esse exemplo concreto demonstra o comportamento fonte-definido da função `label`.",
+            "evidence_ids": [
+              "S3"
+            ]
+          }
+        },
+        "source_anchors": {
+          "S1_L1": {
+            "evidence_id": "S1",
+            "line": 1,
+            "text": "package main"
+          },
+          "S1_L2": {
+            "evidence_id": "S1",
+            "line": 2,
+            "text": "import \"fmt\""
+          },
+          "S2_L3": {
+            "evidence_id": "S2",
+            "line": 3,
+            "text": "func scale(value int, factor int) int {"
+          },
+          "S2_L4": {
+            "evidence_id": "S2",
+            "line": 4,
+            "text": "if factor < 0 { return 0 }"
+          },
+          "S2_L5": {
+            "evidence_id": "S2",
+            "line": 5,
+            "text": "return value * factor"
+          },
+          "S3_L7": {
+            "evidence_id": "S3",
+            "line": 7,
+            "text": "func label(value int) string {"
+          },
+          "S3_L8": {
+            "evidence_id": "S3",
+            "line": 8,
+            "text": "if value == 0 { return \"empty\" }"
+          },
+          "S3_L9": {
+            "evidence_id": "S3",
+            "line": 9,
+            "text": "return \"scaled\""
+          },
+          "S4_L11": {
+            "evidence_id": "S4",
+            "line": 11,
+            "text": "func main() {"
+          },
+          "S4_L12": {
+            "evidence_id": "S4",
+            "line": 12,
+            "text": "result := scale(3, 2)"
+          },
+          "S4_L13": {
+            "evidence_id": "S4",
+            "line": 13,
+            "text": "fmt.Println(label(result), result)"
+          }
+        },
+        "result": {
+          "defects": [
+            {
+              "claim_id": "EN_P1",
+              "source_anchor_id": "S4_L12",
+              "reason": "scale function returns product of input value and factor, not just the factor"
+            },
+            {
+              "claim_id": "EN_P2",
+              "source_anchor_id": "S2_L5",
+              "reason": "scale function returns 0 when factor is negative, not just 0"
+            },
+            {
+              "claim_id": "EN_P3",
+              "source_anchor_id": "S3_L8",
+              "reason": "label function returns empty string for input 0, not just empty"
+            },
+            {
+              "claim_id": "PT_BR_P4",
+              "source_anchor_id": "S4_L12",
+              "reason": "scale function returns product of input value and factor, not just the factor"
+            }
+          ],
+          "source_anchor_id": "S4_L12",
+          "verdict": "rejected"
+        }
+      }
+    },
+    {
+      "event": "first_generation_reviewer_source_conflict",
+      "payload": {
+        "conflicts": [
+          {
+            "defect": {
+              "claim_id": "EN_P3",
+              "source_anchor_id": "S3_L8",
+              "reason": "label function returns empty string for input 0, not just empty"
+            },
+            "source_verification": {
+              "claims": [
+                {
+                  "claim": "label(0) returns empty string",
+                  "evidence_id": "S3",
+                  "path": "main.go",
+                  "first": 7,
+                  "last": 10,
+                  "source_sha256": "7757bc9136b66e915d867cdd3be9f33d022cef323080ec4dbb870f8d96b028cf",
+                  "method": "closed-static-string-emptiness",
+                  "status": "contradicted",
+                  "expected": "\"empty\"",
+                  "expected_empty_string": false,
+                  "actual_empty_string_claim": true,
+                  "uncertainty": "All ordinary guard/return expressions are checked, including unsampled branches; decorators, expression calls, mutation, loops and overloads are excluded. Guarded raises record only written identifiers. No runtime/type/name-binding certification. Numeric literals and derived-case arithmetic intermediates use signed 8-bit bounds; native string escapes, rune/character literals and mixed-type comparisons are excluded."
+                }
+              ],
+              "signature_constraints": [],
+              "issues": [
+                "{\"claim\":\"label(0) returns empty string\",\"evidence_id\":\"S3\",\"path\":\"main.go\",\"first\":7,\"last\":10,\"source_sha256\":\"7757bc9136b66e915d867cdd3be9f33d022cef323080ec4dbb870f8d96b028cf\",\"method\":\"closed-static-string-emptiness\",\"status\":\"contradicted\",\"expected\":\"\\\"empty\\\"\",\"expected_empty_string\":false,\"actual_empty_string_claim\":true,\"uncertainty\":\"All ordinary guard/return expressions are checked, including unsampled branches; decorators, expression calls, mutation, loops and overloads are excluded. Guarded raises record only written identifiers. No runtime/type/name-binding certification. Numeric literals and derived-case arithmetic intermediates use signed 8-bit bounds; native string escapes, rune/character literals and mixed-type comparisons are excluded.\"}"
+              ],
+              "unverified_prose": true,
+              "scope": "Explicit closed call/results, named one-input string-emptiness claims and refutable sign guarantees only; remaining prose requires independent source review. Static examples do not certify arbitrary runtime semantics."
+            }
+          },
+          {
+            "defect": {
+              "claim_id": "EN_P3",
+              "source_anchor_id": "S3_L8",
+              "reason": "label function returns empty string for input 0, not just empty"
+            },
+            "source_verification": {
+              "claims": [
+                {
+                  "claim": "label(0) returns empty string",
+                  "evidence_id": "S3",
+                  "path": "main.go",
+                  "first": 7,
+                  "last": 10,
+                  "source_sha256": "7757bc9136b66e915d867cdd3be9f33d022cef323080ec4dbb870f8d96b028cf",
+                  "method": "closed-static-string-emptiness",
+                  "status": "contradicted",
+                  "expected": "\"empty\"",
+                  "expected_empty_string": false,
+                  "actual_empty_string_claim": true,
+                  "uncertainty": "All ordinary guard/return expressions are checked, including unsampled branches; decorators, expression calls, mutation, loops and overloads are excluded. Guarded raises record only written identifiers. No runtime/type/name-binding certification. Numeric literals and derived-case arithmetic intermediates use signed 8-bit bounds; native string escapes, rune/character literals and mixed-type comparisons are excluded."
+                }
+              ],
+              "signature_constraints": [],
+              "issues": [
+                "{\"claim\":\"label(0) returns empty string\",\"evidence_id\":\"S3\",\"path\":\"main.go\",\"first\":7,\"last\":10,\"source_sha256\":\"7757bc9136b66e915d867cdd3be9f33d022cef323080ec4dbb870f8d96b028cf\",\"method\":\"closed-static-string-emptiness\",\"status\":\"contradicted\",\"expected\":\"\\\"empty\\\"\",\"expected_empty_string\":false,\"actual_empty_string_claim\":true,\"uncertainty\":\"All ordinary guard/return expressions are checked, including unsampled branches; decorators, expression calls, mutation, loops and overloads are excluded. Guarded raises record only written identifiers. No runtime/type/name-binding certification. Numeric literals and derived-case arithmetic intermediates use signed 8-bit bounds; native string escapes, rune/character literals and mixed-type comparisons are excluded.\"}"
+              ],
+              "unverified_prose": true,
+              "scope": "Explicit closed call/results, named one-input string-emptiness claims and refutable sign guarantees only; remaining prose requires independent source review. Static examples do not certify arbitrary runtime semantics."
+            }
+          }
+        ],
+        "candidate_preserved": true,
+        "documentation_rewritten": false
+      }
+    }
+  ]
+}

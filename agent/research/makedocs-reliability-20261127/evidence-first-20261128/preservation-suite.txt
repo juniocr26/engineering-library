@@ -1,0 +1,61 @@
+Run options: --seed 2187
+
+# Running:
+
+FE.EEEFEE
+
+Finished in 0.694031s, 12.9677 runs/s, 28.8172 assertions/s.
+
+  1) Failure:
+DocumentationAttemptPreservationTest#test_multi_project_attempt_context_does_not_leak_to_the_next_project [test/offline/documentation_attempt_preservation_offline.rb:181]:
+Expected: 2
+  Actual: 0
+
+  2) Error:
+DocumentationAttemptPreservationTest#test_rejected_result_is_retained_before_validation_without_replacing_documents:
+IndexError: index 0 outside of array bounds: 0...0
+    test/offline/documentation_attempt_preservation_offline.rb:73:in 'Array#fetch'
+    test/offline/documentation_attempt_preservation_offline.rb:73:in 'DocumentationAttemptPreservationTest#read_artifact'
+    test/offline/documentation_attempt_preservation_offline.rb:116:in 'DocumentationAttemptPreservationTest#test_rejected_result_is_retained_before_validation_without_replacing_documents'
+
+  3) Error:
+DocumentationAttemptPreservationTest#test_source_change_after_inference_preserves_original_inputs_and_result:
+IndexError: index 0 outside of array bounds: 0...0
+    test/offline/documentation_attempt_preservation_offline.rb:73:in 'Array#fetch'
+    test/offline/documentation_attempt_preservation_offline.rb:73:in 'DocumentationAttemptPreservationTest#read_artifact'
+    test/offline/documentation_attempt_preservation_offline.rb:168:in 'DocumentationAttemptPreservationTest#test_source_change_after_inference_preserves_original_inputs_and_result'
+
+  4) Error:
+DocumentationAttemptPreservationTest#test_human_edit_blocks_before_new_attempt_or_inference:
+Errno::ENOENT: No such file or directory @ rb_sysopen - /tmp/documentation-attempt-preservation-20261128-25481-8ojgnx/library/.evaluations/sample/en/guides/generated-source-summary.md
+    test/offline/documentation_attempt_preservation_offline.rb:140:in 'IO.write'
+    test/offline/documentation_attempt_preservation_offline.rb:140:in 'DocumentationAttemptPreservationTest#test_human_edit_blocks_before_new_attempt_or_inference'
+
+  5) Error:
+DocumentationAttemptPreservationTest#test_disabled_console_audit_still_retains_private_exact_inputs_and_result:
+IndexError: index 0 outside of array bounds: 0...0
+    test/offline/documentation_attempt_preservation_offline.rb:73:in 'Array#fetch'
+    test/offline/documentation_attempt_preservation_offline.rb:73:in 'DocumentationAttemptPreservationTest#read_artifact'
+    test/offline/documentation_attempt_preservation_offline.rb:94:in 'DocumentationAttemptPreservationTest#test_disabled_console_audit_still_retains_private_exact_inputs_and_result'
+
+  6) Failure:
+DocumentationAttemptPreservationTest#test_existing_attempt_directory_is_not_overwritten_on_name_collision [test/offline/documentation_attempt_preservation_offline.rb:195]:
+Expected: 1
+  Actual: 0
+
+  7) Error:
+DocumentationAttemptPreservationTest#test_noop_does_not_create_or_touch_attempt_artifacts:
+TypeError: no implicit conversion of nil into String
+    test/offline/documentation_attempt_preservation_offline.rb:126:in 'File.join'
+    test/offline/documentation_attempt_preservation_offline.rb:126:in 'DocumentationAttemptPreservationTest#test_noop_does_not_create_or_touch_attempt_artifacts'
+
+  8) Error:
+DocumentationAttemptPreservationTest#test_invalid_utf8_transport_body_survives_with_audit_disabled:
+IndexError: index 0 outside of array bounds: 0...0
+    test/offline/documentation_attempt_preservation_offline.rb:79:in 'Array#fetch'
+    test/offline/documentation_attempt_preservation_offline.rb:79:in 'DocumentationAttemptPreservationTest#events'
+    test/offline/documentation_attempt_preservation_offline.rb:229:in 'block in DocumentationAttemptPreservationTest#test_invalid_utf8_transport_body_survives_with_audit_disabled'
+    test/offline/documentation_attempt_preservation_offline.rb:215:in 'DocumentationAttemptPreservationTest#with_http_response'
+    test/offline/documentation_attempt_preservation_offline.rb:224:in 'DocumentationAttemptPreservationTest#test_invalid_utf8_transport_body_survives_with_audit_disabled'
+
+9 runs, 20 assertions, 2 failures, 6 errors, 0 skips

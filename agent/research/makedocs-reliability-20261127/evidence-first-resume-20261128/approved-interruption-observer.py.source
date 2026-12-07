@@ -1,0 +1,21 @@
+import pathlib,json,time,subprocess,hashlib,datetime
+journal=pathlib.Path('backend/storage/makedocs/evaluations/units-evidence-20261128-focused6/parameters/generation-events.ndjson')
+target=32223
+end=time.monotonic()+900
+while time.monotonic()<end:
+    rows=[json.loads(x) for x in journal.read_text().splitlines()] if journal.exists() else []
+    accepted=next((e for e in rows if e['event']=='first_generation_accepted_unit'),None)
+    if accepted:
+        payload=accepted['payload']
+        calculated=hashlib.sha256(json.dumps(payload['candidate'],ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
+        assert calculated==payload['candidate_sha256']
+        command=subprocess.check_output(['docker','compose','exec','-T','backend','cat',f'/proc/{target}/cmdline']).replace(b'\x00',b' ').strip()
+        assert command==b'/usr/local/bin/ruby -',command
+        subprocess.run(['docker','compose','exec','-T','backend','kill','-TERM',str(target)],check=True)
+        record={'at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'scope':'Real unit approval persisted before a controlled interruption of isolated six-unit driver; not full-book recovery','worker_pid':target,'candidate_sha256_verified':True,'accepted_event':accepted,'signal':'SIGTERM','journal':str(journal),'resumption_pending':True}
+        pathlib.Path('agent/research/makedocs-reliability-20261127/evidence-first-resume-20261128/approved-interruption.json').write_text(json.dumps(record,ensure_ascii=False,indent=2))
+        print(json.dumps({'interrupted_after_real_approval':True,'pid':target,'candidate_sha256':calculated}),flush=True)
+        break
+    time.sleep(.25)
+else:
+    print(json.dumps({'interruption_not_performed':'No approved unit within observer bound'}),flush=True)

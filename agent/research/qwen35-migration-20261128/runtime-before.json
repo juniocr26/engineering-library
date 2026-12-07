@@ -1,0 +1,121 @@
+{
+  "hardware": {
+    "command": [
+      "sysctl",
+      "-n",
+      "hw.model",
+      "hw.memsize",
+      "machdep.cpu.brand_string"
+    ],
+    "exit_code": 0,
+    "stdout": "MacBookPro18,1\n17179869184\nApple M1 Pro\n",
+    "stderr": ""
+  },
+  "swap": {
+    "command": [
+      "sysctl",
+      "vm.swapusage"
+    ],
+    "exit_code": 0,
+    "stdout": "vm.swapusage: total = 12288.00M  used = 10766.56M  free = 1521.44M  (encrypted)\n",
+    "stderr": ""
+  },
+  "vm": {
+    "command": [
+      "vm_stat"
+    ],
+    "exit_code": 0,
+    "stdout": "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free:                                     4207.\nPages active:                                 243878.\nPages inactive:                               242323.\nPages speculative:                               389.\nPages throttled:                                   0.\nPages wired down:                             127799.\nPages purgeable:                                   2.\n\"Translation faults\":                      588403836.\nPages copy-on-write:                        16076190.\nPages zero filled:                         125194515.\nPages reactivated:                         182336738.\nPages purged:                               21845580.\nFile-backed pages:                            167344.\nAnonymous pages:                              319246.\nPages stored in compressor:                   492858.\nPages occupied by compressor:                 376088.\nDecompressions:                            278894570.\nCompressions:                              292888371.\nPageins:                                    24095818.\nPageouts:                                      43974.\nSwapins:                                     1376970.\nSwapouts:                                    2128353.\n",
+    "stderr": ""
+  },
+  "docker": {
+    "command": [
+      "docker",
+      "info",
+      "--format",
+      "{{.NCPU}} {{.MemTotal}} {{.OperatingSystem}}"
+    ],
+    "exit_code": 0,
+    "stdout": "10 8321515520 Docker Desktop\n",
+    "stderr": ""
+  },
+  "services": {
+    "command": [
+      "docker",
+      "ps",
+      "--format",
+      "{{.Names}} {{.Image}} {{.Status}}"
+    ],
+    "exit_code": 0,
+    "stdout": "engineering-library-frontend-1 engineering-library-frontend Up 6 hours (healthy)\nengineering-library-backend-1 engineering-library-backend Up 6 hours (healthy)\nengineering-library-postgres-1 postgres:18-bookworm Up 6 hours (healthy)\nengineering-library-ollama-1 ollama/ollama:0.40.16 Up 6 hours (healthy)\n",
+    "stderr": ""
+  },
+  "stats": {
+    "command": [
+      "docker",
+      "stats",
+      "--no-stream",
+      "--format",
+      "{{.Name}} {{.MemUsage}} {{.CPUPerc}}"
+    ],
+    "exit_code": 0,
+    "stdout": "engineering-library-frontend-1 882.8MiB / 7.75GiB 1.21%\nengineering-library-backend-1 106MiB / 7.75GiB 7.11%\nengineering-library-postgres-1 13.27MiB / 7.75GiB 0.87%\nengineering-library-ollama-1 54.68MiB / 7.75GiB 48.13%\n",
+    "stderr": ""
+  },
+  "models": {
+    "command": [
+      "docker",
+      "exec",
+      "engineering-library-ollama-1",
+      "ollama",
+      "list"
+    ],
+    "exit_code": 0,
+    "stdout": "NAME           ID              SIZE      MODIFIED    \nllama3.2:3b    a80c4f17acd5    2.0 GB    13 days ago    \n",
+    "stderr": ""
+  },
+  "loaded": {
+    "command": [
+      "docker",
+      "exec",
+      "engineering-library-ollama-1",
+      "ollama",
+      "ps"
+    ],
+    "exit_code": 0,
+    "stdout": "NAME    ID    SIZE    PROCESSOR    CONTEXT    RUNNER    UNTIL \n",
+    "stderr": ""
+  },
+  "llama": {
+    "command": [
+      "docker",
+      "exec",
+      "engineering-library-ollama-1",
+      "ollama",
+      "show",
+      "llama3.2:3b"
+    ],
+    "exit_code": 0,
+    "stdout": "  Model\n    architecture        llama          \n    parameters          3.2B           \n    context length      131072         \n    embedding length    3072           \n    quantization        Q4_K_M         \n    template source     go_template    \n\n  Capabilities\n    completion    \n    tools         \n\n  Parameters\n    stop    \"<|start_header_id|>\"    \n    stop    \"<|end_header_id|>\"      \n    stop    \"<|eot_id|>\"             \n\n  License\n    LLAMA 3.2 COMMUNITY LICENSE AGREEMENT                 \n    Llama 3.2 Version Release Date: September 25, 2024    \n    ...                                                   \n\n",
+    "stderr": ""
+  },
+  "version": {
+    "command": [
+      "docker",
+      "exec",
+      "engineering-library-ollama-1",
+      "ollama",
+      "--version"
+    ],
+    "exit_code": 0,
+    "stdout": "ollama version is 0.40.16\n",
+    "stderr": ""
+  },
+  "database": {
+    "exit_code": 0,
+    "normalized_data_sha256": "6dd9416bf95a7ab2005bcc90a5f0a1342e6741b691e6825a94817c5a6b7f1467",
+    "bytes": 173967,
+    "stderr": ""
+  },
+  "at": "2026-11-28T15:37:10.256021+00:00"
+}

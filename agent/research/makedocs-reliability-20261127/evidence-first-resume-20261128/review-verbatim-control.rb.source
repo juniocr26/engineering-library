@@ -1,0 +1,19 @@
+require '/app/backend/lib/documentation/command'
+base='/agent/research/makedocs-reliability-20261127/attempts/httprobe-28120d8262d82ea6'
+es=File.readlines(base+'/generation-events.ndjson').map { |l| JSON.parse(l) }
+review=es.select { |e| e['event']=='first_generation_review' }.last.fetch('payload').fetch('result')
+review['defects'] = [review.fetch('defects').first]
+review['defects'][0]['reason'] = 'The main component in main.go is responsible for orchestrating the probe process, but the text does not explicitly state this.'
+candidate=es.select { |e| e['event']=='first_generation_rejected_unit' }.first.fetch('payload').fetch('candidate')
+files=JSON.parse(File.read(base+'/generation-input.json')).fetch('source_snapshot').fetch('files')
+c=Documentation::Command.new
+out,err,st=Open3.capture3('python3','/app/backend/lib/documentation/project_structure.py',stdin_data:JSON.generate(files));raise err unless st.success?
+c.instance_variable_set(:@project_structure,JSON.parse(out));cards=c.first_generation_cards(files)
+text=%w[en pt_br].to_h { |lang| [lang,candidate.fetch(lang)+"\n\n"+candidate.fetch('evidence_ids').map { |id| card=cards.fetch(id);"[#{card['path']}:#{card['first']}-#{card['last']}]" }.join("\n\n")] }
+audit=[];calls=0
+c.define_singleton_method(:call_model) { |_| calls+=1;{'result'=>review} }
+c.define_singleton_method(:audit) { |name,data| audit << {event:name,payload:data} }
+blocked=false
+begin;c.first_generation_review(text,cards);rescue Documentation::FirstGeneration::ReviewEvidenceConflict;blocked=true;end
+raise 'false missing fact was allowed to trigger rewrite' unless blocked && calls==2
+puts JSON.pretty_generate(scope:'Derived exact-text contract control using archived candidate and edited reviewer reason; not raw archived review or real inference acceptance',blocked_invalid_review:blocked,review_calls:calls,candidate_rewritten:false,audits:audit.select { |e| e[:event]=='first_generation_review' || e[:event]=='first_generation_reviewer_source_conflict' })

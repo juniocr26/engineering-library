@@ -1,0 +1,97 @@
+{
+  "at": "2026-11-28T10:15:44.443124+00:00",
+  "operation": "8ed6116c076c400a87c34623cd512371",
+  "interrupted_only_group": 1772,
+  "reason": "Second author candidate exactly repeated independently rejected English. Stop redundant work before focused source-unit correction.",
+  "accepted_unit_recovery_demonstrated": false,
+  "units": [
+    {
+      "journal": "agent/research/makedocs-reliability-20261127/attempts/validation-go-s2-ef0ec84ea84ab1d9/generation-events.ndjson",
+      "sha256": "3b782f7d5feb2764529a4005cf2c67523d5ad0a30cffe7bf687d53967b8b36c8",
+      "accepted_units": 0,
+      "rejected_units": 1,
+      "candidate_responses": [
+        {
+          "en": "The `remaining` function (S2) serves as the entrypoint for the program, taking two integer inputs (`stock` and `reserved`) and returning an integer output. The `main` function (S4) calls `remaining` with specific input values, which are then passed to the `label` function (S3), resulting in a string output. The `remaining` function's lexical calls include `fmt.Println` and `label`, distinguishing it from the caller, `main`.",
+          "evidence_ids": [
+            "S2",
+            "S4",
+            "S3"
+          ]
+        },
+        {
+          "translations": [
+            "A fun\u00e7\u00e3o ZXCODE001XZ (S2) atua como ponto de entrada do programa, aceitando dois valores inteiros (ZXCODE002XZ e ZXCODE003XZ) e retornando um valor inteiro. A fun\u00e7\u00e3o ZXCODE004XZ (S4) chama a fun\u00e7\u00e3o ZXCODE005XZ com valores de entrada espec\u00edficos, que s\u00e3o ent\u00e3o passados para a fun\u00e7\u00e3o ZXCODE006XZ (S3), resultando em uma sa\u00edda de string. A fun\u00e7\u00e3o ZXCODE007XZ faz chamadas lexicais para as fun\u00e7\u00f5es ZXCODE008XZ e ZXCODE009XZ, o que a distingue do chamador, ZXCODE010XZ."
+          ]
+        },
+        {
+          "defects": [
+            {
+              "claim_id": "EN_P1",
+              "source_anchor_id": "S2_L3",
+              "reason": "The function `remaining` takes two integer inputs (`stock` and `reserved`) and returns an integer output."
+            },
+            {
+              "claim_id": "EN_P1",
+              "source_anchor_id": "S2_L4",
+              "reason": "The function `remaining` returns 0 if `stock` is less than 0."
+            },
+            {
+              "claim_id": "EN_P1",
+              "source_anchor_id": "S3_L7",
+              "reason": "The function `label` takes an integer input (`count`) and returns a string output."
+            },
+            {
+              "claim_id": "EN_P1",
+              "source_anchor_id": "S3_L8",
+              "reason": "The function `label` returns \"vacant\" if `count` is 0."
+            }
+          ],
+          "source_anchor_id": "S2_L3",
+          "verdict": "rejected"
+        },
+        {
+          "en": "The `remaining` function (S2) serves as the entrypoint for the program, taking two integer inputs (`stock` and `reserved`) and returning an integer output. The `main` function (S4) calls `remaining` with specific input values, which are then passed to the `label` function (S3), resulting in a string output. The `remaining` function's lexical calls include `fmt.Println` and `label`, distinguishing it from the caller, `main`.",
+          "evidence_ids": [
+            "S2",
+            "S4",
+            "S3"
+          ]
+        }
+      ]
+    },
+    {
+      "journal": "agent/research/makedocs-reliability-20261127/attempts/validation-go-s2-c46d77afa046c180/generation-events.ndjson",
+      "sha256": "11deb6da523b8fb0b7587dc90878bfcbc9c5a89cf31faa60c8e7c03c6330ecf2",
+      "accepted_units": 0,
+      "rejected_units": 3,
+      "candidate_responses": [
+        {
+          "en": "The `remaining` function in `main.go` serves as an entrypoint, taking two integer arguments `stock` and `reserved`. It calls the `label` function with the result of `remaining`, which is a source-defined call. The `remaining` function validates its input by checking if `stock` is less than 0, returning 0 in such cases. The `label` function returns a string indicating whether the label is `occupied` or `vacant` based on the input to `remaining`. The concrete input and data flow between these components is `remaining(-2, -2)` returns `0` and `label(0)` returns `",
+          "evidence_ids": [
+            "S2",
+            "S3"
+          ]
+        },
+        {
+          "en": "The `remaining` function in `main.go` takes two integer inputs, `stock` and `reserved`, and returns the difference between them. The `label` function, called with the result of `remaining`, prints either 'occupied' or 'vacant' based on the input. The `remaining` function itself checks for invalid input and returns 0 if `stock` is less than 0. The concrete input to `remaining` is `-2` and `-2`, resulting in a return value of `0`. This validation ensures that the `label` function receives a non-negative value, which is then used to determine the occupancy status.",
+          "evidence_ids": [
+            "S2",
+            "S4",
+            "S1",
+            "S3"
+          ]
+        },
+        {
+          "en": "The `remaining` function in `main.go` serves as an entrypoint, taking two integers as input and returning the remaining stock after a reservation. It calls the `label` function with the result, which returns 'occupied' if the stock is negative and 'vacant' otherwise. The `remaining` function's input and output are defined by its source code, with validation checks for negative stock values. The concrete input and data flow between `remaining` and `label` are determined by their source definitions, not runtime behavior.",
+          "evidence_ids": [
+            "S2",
+            "S3",
+            "S4"
+          ]
+        }
+      ]
+    }
+  ],
+  "publication": false
+}

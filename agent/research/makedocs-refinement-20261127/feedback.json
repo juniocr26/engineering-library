@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "feedback": {
+    "architecture/execution-flow": "Source corrections: discover returns groups plus lists of error paths and symbolic-link paths, not directories named links/errors. main returns 2 only for invalid root/arguments, otherwise returns run result. Existing changed targets are backed up BEFORE atomic_write within their pair; no backup at run completion. Preview uses the same plan with no writes; pair errors are accumulated while other pairs continue. Explain this guarded flow rather than listing function names. Evidence: script lines 244-353 and 356-368.",
+    "guides/command-line": "Correct the inverted status: 2 means invalid root/CLI, never successful execution. Focus on root default independent of cwd, explicit relative root resolved from caller, mutually exclusive --dry-run/--audit-only, and preview vs normal write behavior. Do not describe parser internals here. Preserve actual Python identifiers/operators identically in both languages; never translate code or into ou. Source lines 196-200 and 356-368.",
+    "internals/discovery": "Keep distinct filename operations: .bak is excluded as a SUBSTRING ANYWHERE; ~ excluded only as a SUFFIX. A tilde in the middle is allowed if other conditions hold. Explain same-directory specific example preference, fallback base example, missing target creation and unchanged target without an example. Discovery excludes symlinks under stable filesystem assumptions; do not claim immunity to concurrent path races. Evidence: lines 93-124, 271-304."
+  },
+  "scope": "targeted diagnostic facts for local-model regeneration; no final prose manually authored"
+}

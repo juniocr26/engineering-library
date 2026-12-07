@@ -1,0 +1,26 @@
+{
+  "at": "2026-11-27T20:32:02.521878+00:00",
+  "findings": [
+    {
+      "path": "backend/lib/documentation/source_contracts.py",
+      "issue": "splitlines(keepends=True) also splits Unicode separators, contrary to physical LF citation positions; switch to physical LF only",
+      "scope": "Source hash binding currently rejects mismatches, but static analysis should use correct physical lines directly"
+    },
+    {
+      "path": "backend/lib/documentation/project_structure.py",
+      "issue": "native lexical call extraction uses splitlines while native_structure uses physical LF; align line accounting"
+    },
+    {
+      "path": "backend/lib/documentation/first_generation.rb",
+      "issue": "accepted-section key should explicitly pin structural analyzer and closed-case producer code, in addition to source cards and author/reviewer code"
+    },
+    {
+      "path": "backend/lib/documentation/first_generation.rb",
+      "issue": "Author schema has only minLength; real paragraphs reached 1101 characters despite 30-45 word instruction. Add a bounded maxLength and caller validation without reducing the existing 90-word gate.",
+      "evidence": "validation-go-r1-33335b73b2445c89 author attempt 1",
+      "primary_source": "https://github.com/ggml-org/llama.cpp/blob/master/grammars/README.md",
+      "implementation_reference": "https://github.com/ggml-org/llama.cpp/blob/master/common/json-schema-to-grammar.cpp"
+    }
+  ],
+  "action": "Applied after isolated operation termination; verification pending"
+}

@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "entrypoint": "backend/Makefile -> backend/lib/documentation/command.rb:Documentation::Command#run",
+  "initialization": "backend/lib/documentation/agent_initialization.rb; agent/init/config/runtime.json",
+  "planning_context_generation": "backend/lib/documentation/project_authoring.rb; first_generation.rb; draft_generation.rb",
+  "source_analysis": "agent/analyzers/ruby_source.rb; backend/lib/documentation/project_structure.py; agent/tools/go_source_ast.py",
+  "source_access": "backend/lib/documentation/catalog.rb; host_filesystem.rb; tools/host_filesystem.py",
+  "knowledge": "agent/knowledge/indexes/runtime.json; runtime_skill_context selects by task; init standards use canonical references",
+  "evaluation": "existing first_generation_review and project_mechanical_issues; advisory in draft policy",
+  "persistence": "draft_generation.rb persists Markdown before evaluation in existing private state/runs; generation events mirrored by existing host preservation",
+  "publication": "strict existing ownership/journal path; draft never publishes or delivers to external sources",
+  "resources": "existing context limits, model digest validation, sequential calls, keep_alive=0, draft overall request deadline",
+  "recovery": "agent/recovery; developer-checkpoint/checkpoint.md (legacy AI_TRAINING_CHECKPOINT.md only when canonical is absent); existing attempt events and draft-status.json",
+  "framework_code_location": "Ruby application entrypoints remain under backend/lib/documentation; no cosmetic relocation",
+  "image_assets": {
+    "policy_section": "standard-image-formats",
+    "workflow": "backend/lib/documentation/image_assets.rb:ImageAssets.persist; Command#persist_image_asset",
+    "write_gate": "Command#atomic validates new image writes; explicit original preimages bypass re-encoding",
+    "tools": "existing ImageMagick identify/convert; no model binary encoding",
+    "references": "existing biography frontmatter and approved shared recovery/icon-assets"
+  },
+  "evaluation_refinement": {
+    "workflow": "DraftGeneration#draft_evaluation -> #draft_refine_chapter; FirstGeneration#first_generation_review(advisory: true)",
+    "delivery": "official local delivery precedes all advisory evaluation; no automatic candidate promotion",
+    "scope": "verbatim source-anchored claims within paragraphs; bilingual and chapter structure assessments",
+    "attempts": "DOCS_CORRECTION_ATTEMPTS=0..2; default 2 per rejected unit",
+    "evidence": "state/runs/<run>/refinements; mirrored by HostFilesystem.preserve_attempt with manifest hashes",
+    "human": "independent human review PENDING; automatic approvals/corrections never training eligible"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "at": "2026-11-27T22:43:24.703165+00:00",
+  "defect": "preserve_project_attempt single-shot available? bypassed HostFilesystem.request existing bounded readiness retries; observed canonical preservation errors masked model rejection twice",
+  "change": "Removed redundant precheck; request continues to enforce readiness, response validity and preservation receipt",
+  "actual_engine_command": "docker compose exec -T backend bundle exec ruby -Ilib -rdocumentation/command -rjson -e: invoke preserve_project_attempt for validation-go-r1-050a2a190c947926 with original attempt identity",
+  "result": {
+    "actual_engine_preservation": true,
+    "inference": false
+  },
+  "runtime_readiness_root_cause": "Transient bind mount heartbeat absence is consistent with the existing documented request retry; lifecycle log lacks evidence to prove which availability branch failed. No service crash is asserted.",
+  "publication_acceptance": false
+}

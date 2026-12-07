@@ -1,0 +1,215 @@
+{
+  "schema_version": 1,
+  "path": "app/services/catalog/page.rb",
+  "language": "ruby",
+  "source_sha256": "77aba53cb8847dfce3a33a59b61939848e653042426472729df76f6f6290d249",
+  "producer": "Prism 1.9.0; RubySourceEvidence 1.0.0",
+  "syntax_valid": true,
+  "source_executed": false,
+  "evidence_level": "syntactic",
+  "declared_types": [],
+  "inferred_types": [],
+  "runtime_bindings_verified": false,
+  "modules": [
+    {
+      "name": "Catalog",
+      "first": 1,
+      "last": 15
+    }
+  ],
+  "classes": [
+    {
+      "name": "Catalog::Page",
+      "first": 2,
+      "last": 14
+    }
+  ],
+  "functions": [
+    {
+      "name": "call",
+      "qualified_name": "Catalog::Page::call",
+      "receiver": "self",
+      "first": 4,
+      "last": 13,
+      "declaration_facts": {
+        "method": "ruby-prism-syntax",
+        "parameters": [
+          {
+            "name": "value",
+            "kind": "RequiredParameterNode",
+            "default_expression": null,
+            "type": null,
+            "type_origin": "unknown"
+          }
+        ],
+        "conditions": [
+          {
+            "line": 9,
+            "expression": "value.to_s.match?(/\\A[0-9]{1,9}\\z/)",
+            "kind": "Prism::IfNode"
+          },
+          {
+            "line": 5,
+            "expression": "Files.root.join('.catalog.json').exist? || Files.root.join('.catalog.json').symlink?",
+            "kind": "Prism::IfNode"
+          }
+        ],
+        "returns": [],
+        "raises": [],
+        "last_expression": "{ records: records, pagination: { page: number, total_pages: pages, total_projects: total, page_size: SIZE } }",
+        "limits": [
+          "Dynamic dispatch, reflection, metaprogramming and dependency bodies unresolved.",
+          "No RBS/Sorbet/Steep type checking; parameter names do not imply types.",
+          "Calls, raises and last expressions are written syntax; runtime reachability, binding and success not certified."
+        ],
+        "source_executed": false
+      },
+      "lexical_calls": [
+        {
+          "name": "root",
+          "line": 5,
+          "receiver": "Files",
+          "binding": "unresolved"
+        },
+        {
+          "name": "join",
+          "line": 5,
+          "receiver": "Files.root",
+          "binding": "unresolved"
+        },
+        {
+          "name": "exist?",
+          "line": 5,
+          "receiver": "Files.root.join('.catalog.json')",
+          "binding": "unresolved"
+        },
+        {
+          "name": "root",
+          "line": 5,
+          "receiver": "Files",
+          "binding": "unresolved"
+        },
+        {
+          "name": "join",
+          "line": 5,
+          "receiver": "Files.root",
+          "binding": "unresolved"
+        },
+        {
+          "name": "symlink?",
+          "line": 5,
+          "receiver": "Files.root.join('.catalog.json')",
+          "binding": "unresolved"
+        },
+        {
+          "name": "call",
+          "line": 5,
+          "receiver": "Sync",
+          "binding": "unresolved"
+        },
+        {
+          "name": "where",
+          "line": 6,
+          "receiver": "CatalogProject",
+          "binding": "unresolved"
+        },
+        {
+          "name": "count",
+          "line": 7,
+          "receiver": "scope",
+          "binding": "unresolved"
+        },
+        {
+          "name": "to_f",
+          "line": 8,
+          "receiver": "total",
+          "binding": "unresolved"
+        },
+        {
+          "name": "/",
+          "line": 8,
+          "receiver": "total.to_f",
+          "binding": "unresolved"
+        },
+        {
+          "name": "ceil",
+          "line": 8,
+          "receiver": "(total.to_f / SIZE)",
+          "binding": "unresolved"
+        },
+        {
+          "name": "max",
+          "line": 8,
+          "receiver": "[(total.to_f / SIZE).ceil, 1]",
+          "binding": "unresolved"
+        },
+        {
+          "name": "to_s",
+          "line": 9,
+          "receiver": "value",
+          "binding": "unresolved"
+        },
+        {
+          "name": "match?",
+          "line": 9,
+          "receiver": "value.to_s",
+          "binding": "unresolved"
+        },
+        {
+          "name": "to_i",
+          "line": 9,
+          "receiver": "value",
+          "binding": "unresolved"
+        },
+        {
+          "name": "clamp",
+          "line": 10,
+          "receiver": "number",
+          "binding": "unresolved"
+        },
+        {
+          "name": "sql",
+          "line": 11,
+          "receiver": "Arel",
+          "binding": "unresolved"
+        },
+        {
+          "name": "order",
+          "line": 11,
+          "receiver": "scope",
+          "binding": "unresolved"
+        },
+        {
+          "name": "-",
+          "line": 11,
+          "receiver": "number",
+          "binding": "unresolved"
+        },
+        {
+          "name": "*",
+          "line": 11,
+          "receiver": "(number - 1)",
+          "binding": "unresolved"
+        },
+        {
+          "name": "offset",
+          "line": 11,
+          "receiver": "scope.order(Arel.sql('lower(display_name) COLLATE \"C\" ASC, stable_id ASC'))",
+          "binding": "unresolved"
+        },
+        {
+          "name": "limit",
+          "line": 11,
+          "receiver": "scope.order(Arel.sql('lower(display_name) COLLATE \"C\" ASC, stable_id ASC')).offset((number - 1) * SIZE)",
+          "binding": "unresolved"
+        }
+      ]
+    }
+  ],
+  "dependencies": [],
+  "limitations": [
+    "Dynamic dispatch, reflection, metaprogramming and dependency bodies unresolved.",
+    "No RBS/Sorbet/Steep type checking; parameter names do not imply types.",
+    "Calls, raises and last expressions are written syntax; runtime reachability, binding and success not certified."
+  ]
+}

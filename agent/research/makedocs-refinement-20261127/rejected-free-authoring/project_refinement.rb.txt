@@ -1,0 +1,308 @@
+# frozen_string_literal: true
+
+module Documentation
+  module ProjectRefinement
+    REFINEMENT_CAMPAIGN = 'makedocs-refinement-20261127'
+
+    def project_acquisition(project)
+      return {} unless Catalog.new(@library).host_filesystem.snapshot?(project.fetch('source'))
+      metadata = File.join(File.dirname(project.fetch('source')), 'snapshot.json')
+      return {} unless File.file?(metadata) && !File.symlink?(metadata)
+      JSON.parse(File.read(metadata)).fetch('acquisition', {})
+    end
+
+    def refinement_baseline(project, files)
+      expected = files.transform_values { |text| digest(text) }
+      records = Dir.glob(File.join(@agent, 'research/makedocs-*/attempts/*/publication-manifest.json')).filter_map do |path|
+        safe_directory(File.dirname(path), create: false)
+        next if File.symlink?(path)
+        manifest = JSON.parse(File.read(path))
+        next unless manifest['project_slug'] == project['slug'] && manifest['review'] == 'accepted' && manifest['source_hashes'] == expected &&
+          manifest['project_id'] == @active_project_identity&.fetch('id') && manifest['source_identity'] == @active_project_identity&.fetch('sourceIdentity', nil)
+        result = File.join(File.dirname(path), 'generation-result.json')
+        next unless File.file?(result) && !File.symlink?(result)
+        [manifest.fetch('recorded_at'), path, result]
+      end
+      selected = records.max_by(&:first)
+      return nil unless selected
+      result = JSON.parse(File.read(selected[2])).fetch('result')
+      return nil unless result['chapters'].is_a?(Array) && result['biography'].is_a?(Hash)
+      { 'result' => result, 'manifest' => selected[1].sub(@agent + '/', ''), 'manifest_sha256' => Digest::SHA256.file(selected[1]).hexdigest }
+    end
+
+    def refinement_layout(project)
+      return @refinement_layout if @refinement_layout
+      files = project_evidence(project).fetch('files')
+      @refinement_base = refinement_baseline(project, files)
+      return @refinement_layout = { 'topics' => [] } unless @refinement_base
+      out, err, status = Open3.capture3('python3', File.join(__dir__, 'refinement_plan.py'), stdin_data: JSON.generate(files))
+      raise Error, "responsibility planning failed: #{err}" unless status.success?
+      @refinement_layout = JSON.parse(out)
+      source_topics = @refinement_layout.fetch('topics')
+      decision_topic = source_topics.find { |topic| topic['id'] == 'operations/errors' }
+      if decision_topic
+        source_topics << decision_topic.merge('id' => 'faq/implementation-decisions', 'path' => 'faq/implementation-decisions.md',
+          'title_en' => 'Technical FAQ: decisions and edge cases', 'title_pt_br' => 'FAQ técnica: decisões e casos de borda', 'faq' => true)
+      end
+      inventory = project_acquisition(project).fetch('test_inventory', [])
+      unless inventory.empty?
+        source_topics << { 'id' => 'testing/verification', 'path' => 'testing/verification.md', 'title_en' => 'Existing tests and verification boundaries',
+          'title_pt_br' => 'Testes existentes e limites de verificação', 'evidence' => [], 'test_inventory' => inventory }
+      end
+      scenario_path = File.join(@agent, 'research', REFINEMENT_CAMPAIGN, 'scenarios', project.fetch('slug') + '.json')
+      if File.file?(scenario_path) && !File.symlink?(scenario_path)
+        observation = JSON.parse(File.read(scenario_path))
+        raise Error, 'synthetic observations belong to changed sources' unless observation['source_hashes'] == files.transform_values { |text| digest(text) }
+        raise Error, 'unverified synthetic observations' unless observation['status'] == 'verified-synthetic-observations'
+        source_topics << { 'id' => 'guides/scenarios', 'path' => 'guides/scenarios.md', 'title_en' => 'Observed synthetic execution scenarios',
+          'title_pt_br' => 'Cenários sintéticos de execução observados', 'evidence' => [], 'observations' => observation }
+      end
+      @refinement_layout
+    end
+
+    def refinement_targets(project, roots)
+      topics = refinement_layout(project).fetch('topics')
+      paths = topics.map { |topic| topic.fetch('path') }
+      paths += paths.map { |path| File.dirname(path) + '/index.md' }.uniq
+      roots.flat_map { |root| %w[en pt-br].flat_map { |language| paths.map { |path| File.join(root, language, path) } } }
+    end
+
+    def refinement_context
+      relative = 'skills/authoring/refinement.md'
+      path = File.join(@agent, relative)
+      safe_directory(File.dirname(path), create: false)
+      raise Error, 'linked refinement instructions rejected' if File.symlink?(path)
+      text = File.read(path)
+      evidence = File.read(File.join(@agent, 'skills/evidence/SKILL.md'))[/<!-- context:en -->(.*?)<!-- \/context:en -->/m, 1].to_s
+      audit('project_refinement_knowledge', { paths: [relative, 'skills/evidence/SKILL.md'], sha256: [digest(text), digest(evidence)],
+        stage: 'focused responsibility authoring and independent depth evaluation' })
+      evidence + "\n" + text
+    end
+
+    def refinement_rows(topic)
+      topic.fetch('evidence').flat_map do |unit|
+        interesting = unit.fetch('flow').select { |row| %w[decision raise return continue break loop].include?(row['kind']) }
+        interesting = unit.fetch('flow').first(6) if interesting.empty?
+        interesting.first(8).map { |row| row.merge('path' => unit['path'], 'symbol' => unit['symbol']) }
+      end.first(18)
+    end
+
+    def refinement_packet(topic, base)
+      units = topic.fetch('evidence').each_with_index.to_h do |unit, index|
+        ["S#{index + 1}", unit.slice('path', 'symbol', 'first', 'last', 'signature', 'analysis')]
+      end
+      focus = topic.fetch('title_en').downcase.split(/\W+/).reject { |word| word.size < 4 }
+      chapter = base.fetch('chapters').max_by { |item| focus.count { |word| item.fetch('en').downcase.include?(word) } }
+      { 'topic' => topic.slice('id', 'title_en', 'title_pt_br'), 'units' => units,
+        'control_flow' => refinement_rows(topic), 'accepted_context' => chapter&.slice('en', 'pt_br'),
+        'test_declarations' => topic['test_inventory'],
+        'synthetic_observations' => topic['observations'] && topic['observations'].slice('scope', 'cases', 'idempotency') }
+    end
+
+    def refinement_candidate(topic, base, context, files)
+      packet = refinement_packet(topic, base)
+      task = "Write a focused technical explanation for #{topic.fetch('title_en')}. Use 55-100 words in EACH language. Explain how the evidenced mechanisms cooperate, a concrete decision and its practical consequence or boundary. Do not inventory functions. Do not repeat unrelated chapters. Source expressions and guarded effects are exact static facts, not runtime traces. Do not invent safety guarantees or claim tests passed from declarations. Preserve identifiers and meaning in native Brazilian Portuguese."
+      task += ' Frame the explanation as one concrete technical question and a substantial answer about an evidenced edge case.' if topic['faq']
+      feedback_path = File.join(@agent, 'research', REFINEMENT_CAMPAIGN, 'feedback.json')
+      if File.file?(feedback_path) && !File.symlink?(feedback_path)
+        feedback = JSON.parse(File.read(feedback_path)).fetch('feedback', {})[topic['id']]
+        task += "\nCorrect these independently identified deficiencies only: #{feedback}" if feedback
+      end
+      fields = topic['faq'] ? %w[en pt_br question_en question_pt_br] : %w[en pt_br]
+      body = project_request(task, packet, context, fields, limit: 700)
+      fields.each { |field| body[:format][:properties][field][:maxLength] = field.start_with?('question') ? 180 : 1200 }
+      key = digest(JSON.generate([body, files.transform_values { |text| digest(text) }, approved_model_identity(model_recovery_lock), 'refinement-v1']))
+      cached = nil
+      patterns = [File.join(@agent, 'research', REFINEMENT_CAMPAIGN, 'attempts/*/generation-events.ndjson')]
+      patterns.flat_map { |pattern| Dir.glob(pattern) }.sort.reverse_each do |path|
+        next if @attempt_directory && File.basename(File.dirname(path)) == File.basename(@attempt_directory)
+        next if File.symlink?(path)
+        File.foreach(path) do |line|
+          event = JSON.parse(line)
+          next unless event['event'] == 'project_refinement_candidate' && event.dig('payload', 'key') == key
+          cached = event.fetch('payload').fetch('candidate')
+        end
+        break if cached
+      rescue Errno::ENOENT
+        next
+      end
+      candidate = cached || call_model(body).fetch('result')
+      issues = []
+      %w[en pt_br].each do |language|
+        text = candidate[language]
+        issues << "#{language}: explanation must have 35-160 words" unless text.is_a?(String) && (35..160).cover?(text.split.size)
+        issues << "#{language}: draft or instruction echo" if text.to_s.match?(/unreviewed|as an ai|write a chapter|rascunho/i)
+      end
+      ids = %w[en pt_br].map { |language| candidate[language].to_s.scan(/`([^`]+)`/).flatten.sort }
+      issues << 'technical identifiers differ between languages' unless ids[0] == ids[1]
+      record = { 'key' => key, 'topic' => topic['id'], 'candidate' => candidate, 'candidate_sha256' => digest(JSON.generate(candidate)),
+        'source_hashes' => files.transform_values { |text| digest(text) }, 'mechanical_issues' => issues, 'reused' => !!cached }
+      audit('project_refinement_candidate', record)
+      preserve_project_attempt
+      reviews_path = File.join(@agent, 'research', REFINEMENT_CAMPAIGN, 'reviews.json')
+      reviews = File.file?(reviews_path) && !File.symlink?(reviews_path) ? JSON.parse(File.read(reviews_path)).fetch('reviews', {}) : {}
+      review = reviews[key]
+      accepted = issues.empty? && review && review['verdict'] == 'accepted' && review['candidate_sha256'] == record['candidate_sha256'] && review['source_hashes'] == record['source_hashes']
+      audit('project_refinement_evaluation', { key: key, topic: topic['id'], accepted: !!accepted, mechanical_issues: issues,
+        independent_review: review || 'pending; baseline publication preserved' })
+      [candidate, !!accepted, key]
+    end
+
+    def generate_refinement(files, project)
+      topics = refinement_layout(project).fetch('topics')
+      return nil if topics.empty?
+      base = Marshal.load(Marshal.dump(@refinement_base.fetch('result')))
+      audit('project_refinement_baseline', @refinement_base.reject { |key, _| key == 'result' })
+      audit('project_refinement_plan', @refinement_layout)
+      context = refinement_context
+      pending = []
+      documents = {}
+      topics.each do |topic|
+        puts JSON.generate(project: project['slug'], status: 'generating', chapter: topic['title_en']); $stdout.flush
+        candidate, accepted, key = refinement_candidate(topic, base, context, files)
+        pending << { 'topic' => topic['id'], 'key' => key } unless accepted
+        documents[topic.fetch('path')] = { 'topic' => topic, 'candidate' => candidate }
+      end
+      preserve_project_attempt
+      raise Error, "refinement awaits independent source/depth review; accepted baseline unchanged: #{JSON.generate(pending)}" unless pending.empty?
+      base['refinement_documents'] = documents
+      base['authorship'] = 'preserved accepted baseline; new local-model responsibility explanations; source-derived tables and independently reviewed synthetic observations'
+      audit('project_refinement_accepted', { documents: documents.keys, biography_unchanged: true, checks: 'exact candidate/source review binding and mechanical bilingual checks' })
+      base
+    end
+
+    CATEGORY_TITLES = {
+      'architecture' => ['Architecture', 'Arquitetura'], 'guides' => ['Guides', 'Guias'],
+      'internals' => ['Implementation mechanisms', 'Mecanismos de implementação'], 'operations' => ['Operations', 'Operações'],
+      'security' => ['Security boundaries', 'Fronteiras de segurança'], 'testing' => ['Testing', 'Testes'], 'faq' => ['Technical FAQ', 'FAQ técnica']
+    }.freeze
+
+    def refinement_navigation(path, original)
+      topics = @refinement_layout && @refinement_layout['topics']
+      return nil if !topics || topics.empty?
+      match = path.match(%r{/(en|pt-br)/(?:(.+)/)?index\.md\z})
+      return nil unless match
+      english = match[1] == 'en'
+      title_key = english ? 'title_en' : 'title_pt_br'
+      category = match[2]
+      if category
+        entries = topics.select { |topic| File.dirname(topic['path']) == category }
+        raise Error, 'empty generated category rejected' if entries.empty?
+        lines = entries.map { |topic| "- [#{topic.fetch(title_key)}](#{File.basename(topic.fetch('path'))})" }
+        title = CATEGORY_TITLES.fetch(category)[english ? 0 : 1]
+      else
+        lines = ["- [#{english ? 'Accepted project overview' : 'Visão geral aceita do projeto'}](#{PROJECT_DOCUMENT})"]
+        topics.map { |topic| File.dirname(topic['path']) }.uniq.sort.each do |name|
+          lines << "- [#{CATEGORY_TITLES.fetch(name)[english ? 0 : 1]}](#{name}/index.md)"
+        end
+        title = english ? 'Documentation' : 'Documentação'
+      end
+      block = "#{PROJECT_NAV_START}\n#{lines.join("\n")}\n#{PROJECT_NAV_END}"
+      existing = navigation_block(original)
+      existing ? original.sub(existing, block) : (original || "# #{title}\n") + "\n\n#{block}\n"
+    end
+
+    def refinement_cell(value)
+      value.to_s.gsub('|', '\\|').gsub("\n", ' ').gsub('`', '&#96;')
+    end
+
+    def refinement_document_bytes(result, path, language, project)
+      relative = path.sub(%r{\A.*?/(?:en|pt-br)/}, '')
+      record = result.fetch('refinement_documents', {})[relative]
+      unless record
+        text = project_document_bytes(result, language, project)
+        if result['refinement_documents']
+          english = language == 'en'
+          title = english ? 'Detailed responsibilities' : 'Responsabilidades em detalhe'
+          links = result.fetch('refinement_documents').map do |target, entry|
+            label = entry.fetch('topic').fetch(english ? 'title_en' : 'title_pt_br')
+            "- [#{label}](../#{target})"
+          end
+          text += "\n<!-- reading-section: refinement-reading-path -->\n\n## #{title}\n\n#{links.join("\n")}\n"
+        end
+        return text
+      end
+      english = language == 'en'
+      lang = english ? 'en' : 'pt_br'
+      topic, candidate = record.values_at('topic', 'candidate')
+      title = topic.fetch(english ? 'title_en' : 'title_pt_br')
+      text = "# #{title}\n\n<!-- reading-section: refinement-#{topic.fetch('id').tr('/', '-')} -->\n\n"
+      if topic['faq']
+        text += "## Q001 — #{candidate.fetch(english ? 'question_en' : 'question_pt_br')}\n\n"
+      end
+      text += candidate.fetch(lang).strip + "\n"
+      topic.fetch('evidence').each do |unit|
+        text += "\n[#{unit.fetch('path')}:#{unit.fetch('first')}-#{unit.fetch('last')}]\n"
+      end
+      rows = refinement_rows(topic)
+      unless rows.empty?
+        label = english ? 'Decisions and guarded effects' : 'Decisões e efeitos condicionais'
+        note = english ? 'These facts follow static lexical order within each component. A guard limits the row; it does not prove that all rows run or that another component cannot fail.' : 'Estes fatos seguem a ordem léxica estática de cada componente. Uma condição limita a linha; isso não prova que todas as linhas executam nem que outro componente não possa falhar.'
+        columns = english ? 'Component / source | Guard context | Decision or effect' : 'Componente / origem | Contexto condicional | Decisão ou efeito'
+        text += "\n## #{label}\n\n#{note}\n\n| #{columns} |\n| --- | --- | --- |\n"
+        rows.each do |row|
+          guard = row.fetch('guards').empty? ? (english ? 'Function scope' : 'Escopo da função') : row.fetch('guards').join(' AND ')
+          effect = row['condition'] || row.fetch('effect')
+          text += "| `#{refinement_cell(row['symbol'])}` — #{row['path']}:#{row['line']} | `#{refinement_cell(guard)}` | `#{refinement_cell(effect)}` |\n"
+        end
+      end
+      if topic['test_inventory']
+        text += "\n## #{english ? 'Inspected test declarations' : 'Declarações de testes inspecionadas'}\n\n"
+        text += (english ? 'Declarations indicate intended coverage, not executed passes. Fixture values were not acquired.\n' : 'Declarações indicam cobertura pretendida, não testes executados com sucesso. Valores das fixtures não foram adquiridos.\n').gsub('\\n', "\n")
+        text += "\n| #{english ? 'Source' : 'Origem'} | #{english ? 'Test declaration' : 'Declaração de teste'} |\n| --- | --- |\n"
+        topic['test_inventory'].each { |file| file['test_symbols'].each { |symbol| text += "| `#{file['path']}` | `#{symbol}` |\n" } }
+      end
+      if topic['observations']
+        text += "\n## #{english ? 'Verified disposable fixtures' : 'Fixtures descartáveis verificadas'}\n\n"
+        text += (english ? 'These runs used an explicit disposable root with synthetic values. They do not certify the real workspace or every platform.' : 'Estas execuções usaram uma raiz descartável explícita com valores sintéticos. Elas não certificam o workspace real nem todas as plataformas.') + "\n"
+        topic['observations'].fetch('cases').each do |observation|
+          text += "\n### `#{observation['id']}`\n\n`#{observation['arguments'].join(' ')}` — #{english ? 'exit status' : 'código de saída'} `#{observation['exit_status']}`\n\n"
+          observation['inputs'].each { |name, bytes| text += "#{english ? 'Input' : 'Entrada'} `#{name}`:\n\n```text\n#{bytes}```\n\n" }
+          if observation['files_after']['.env']
+            text += "#{english ? 'Observed target afterwards' : 'Alvo observado depois'}:\n\n```text\n#{observation['files_after']['.env']}```\n"
+          end
+        end
+      end
+      text += "\n[#{english ? 'Accepted overview and full contract' : 'Visão geral aceita e contrato completo'}](../#{PROJECT_DOCUMENT})\n"
+      text
+    end
+
+    def project_language_profile(project, files)
+      metadata = File.join(File.dirname(project.fetch('source')), 'snapshot.json')
+      if Catalog.new(@library).host_filesystem.snapshot?(project.fetch('source')) && File.file?(metadata) && !File.symlink?(metadata)
+        profile = JSON.parse(File.read(metadata)).dig('acquisition', 'language_detection')
+        return profile.merge('scope' => 'complete safe host implementation inventory') if profile
+      end
+      out, err, status = Open3.capture3('python3', File.join(__dir__, 'project_languages.py'), stdin_data: JSON.generate(files))
+      raise Error, "language analysis failed: #{err}" unless status.success?
+      JSON.parse(out).merge('scope' => 'bounded safe source evidence; ambiguity preserves fallback')
+    end
+
+    def prepare_project_icon(project, roots)
+      @project_language = project_language_profile(project, project_evidence(project).fetch('files'))
+      registry = File.join(@agent, 'recovery/project-icons.json')
+      return [] unless @project_language['reliable'] && File.file?(registry)
+      safe_directory(File.dirname(registry), create: false)
+      raise Error, 'linked icon registry rejected' if File.symlink?(registry)
+      asset = JSON.parse(File.read(registry)).fetch('languages')[@project_language['language']]
+      return [] unless asset
+      relative = asset.fetch('path')
+      raise Error, 'unsafe icon asset' if relative.start_with?('/') || relative.split('/').include?('..')
+      path = File.join(@agent, relative)
+      safe_directory(File.dirname(path), create: false)
+      raise Error, 'linked icon asset rejected' if File.symlink?(path)
+      bytes = File.binread(path)
+      raise Error, 'invalid approved icon bytes' unless digest(bytes) == asset.fetch('sha256') && bytes.start_with?('RIFF') && bytes.byteslice(8, 4) == 'WEBP'
+      manifest_path = File.join(@locations.state.to_s, project.fetch('slug') + '.json')
+      previous = File.file?(manifest_path) && !File.symlink?(manifest_path) ? JSON.parse(File.read(manifest_path)) : {}
+      targets = roots.map { |root| File.join(root, 'img/icon.webp') }
+      if targets.any? { |target| File.exist?(target) && previous.fetch('outputs', {})[target] != file_hash(target) }
+        @project_icon_selection = { 'status' => 'manual-icon-preserved', 'language' => @project_language['language'] }
+        return []
+      end
+      @project_icon_bytes = bytes
+      @project_icon_selection = asset.merge('language' => @project_language['language'], 'status' => 'approved-local-asset')
+      targets
+    end
+  end
+end

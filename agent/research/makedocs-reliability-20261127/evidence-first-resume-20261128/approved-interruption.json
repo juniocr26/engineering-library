@@ -1,0 +1,56 @@
+{
+  "at": "2026-11-28T15:21:56.248229+00:00",
+  "scope": "Real unit approval persisted before a controlled interruption of isolated six-unit driver; not full-book recovery",
+  "worker_pid": 32223,
+  "candidate_sha256_verified": true,
+  "accepted_event": {
+    "schema_version": 1,
+    "recorded_at": "2026-11-28T15:21:55.774320Z",
+    "event": "first_generation_accepted_unit",
+    "payload": {
+      "topic": "internals/components",
+      "unit": 0,
+      "context_sha256": "ce542c4df5dd2f5cc3e1398e342b81098a2c23fa64c39fdef76dd3324a41c872",
+      "candidate": {
+        "en": "The `scale` function takes two inputs, `value` and `factor`, and returns the product of `value` and `factor`. If `value` is less than 0, it returns 0. This function is a simple scaling function that can be used to adjust the magnitude of a value based on a given factor. The `scale` function is responsible for performing this scaling operation and is called by the caller, not the other way around. The `scale` function's written output is its return value, which can be either `0` or the product of `value` and `factor`.",
+        "evidence_ids": [
+          "S1"
+        ],
+        "pt_br": "A função `scale` recebe dois parâmetros, `value` e `factor`, e retorna o produto de `value` e `factor`. Se `value` for menor que 0, ela retorna 0. Essa função é uma simples função de escalagem que pode ser usada para ajustar a magnitude de um valor com base em um fator dado. A função `scale` é responsável por realizar essa operação de escalagem e é chamada pelo chamador, não o outro modo. A saída escrita da função `scale` é seu valor de retorno, que pode ser `0` ou o produto de `value` e `factor`."
+      },
+      "candidate_sha256": "0cf5e0c36edc59eba292820caf24c7dca37fcd1a6f2556dd3676a31d546d452c",
+      "independent_review": {
+        "verdict": "accepted",
+        "assessments": [
+          {
+            "source_anchor_id": "S1_L1",
+            "judgment": "supported",
+            "documentation_fact": "The `scale` function takes two inputs, `value` and `factor`, and returns the product of `value` and `factor`. If `value` is less than 0, it returns 0.",
+            "source_fact": "def scale(value, factor):\n    if value < 0:\n        return 0\n    return value * factor",
+            "reason": "The source code explicitly states the function's behavior, which matches the documentation's description.",
+            "claim_id": "EN_P1"
+          },
+          {
+            "source_anchor_id": "S1_L1",
+            "judgment": "supported",
+            "documentation_fact": "A função `scale` recebe dois parâmetros, `value` e `factor`, e retorna o produto de `value` e `factor`. Se `value` for menor que 0, ela retorna 0.",
+            "source_fact": "def scale(value, factor):\n    if value < 0:\n        return 0\n    return value * factor",
+            "reason": "The source code explicitly states the function's behavior, which matches the documentation's description.",
+            "claim_id": "PT_BR_P2"
+          }
+        ],
+        "issues": []
+      },
+      "claim_verification": {
+        "claims": [],
+        "signature_constraints": [],
+        "issues": [],
+        "unverified_prose": true,
+        "scope": "Explicit closed call/results, named one-input string-emptiness claims and refutable sign guarantees only; remaining prose requires independent source review. Static examples do not certify arbitrary runtime semantics."
+      }
+    }
+  },
+  "signal": "SIGTERM",
+  "journal": "backend/storage/makedocs/evaluations/units-evidence-20261128-focused6/parameters/generation-events.ndjson",
+  "resumption_pending": true
+}

@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "original": {
+    "bytes": 83244603,
+    "records": 142517,
+    "sha256": "5557790a715b9d6928f2a246baf6cbf3580114d2d360d43cfa1166ebc52ee07e",
+    "git_object_format": "sha1",
+    "git_blob_oid": "63d173529cf67ceeabd51f4c2982095d36d43473",
+    "ends_with_lf": true,
+    "mode": "0644",
+    "path": "agent/research/final-intensive-20261121/temporary-replay-file-inventory-records-v3.jsonl"
+  },
+  "partition": {
+    "method": "greedy whole original binary lines; no rewriting",
+    "max_part_bytes": 31457280,
+    "parts": [
+      {
+        "sequence": 1,
+        "file": "temporary-replay-file-inventory-records-v3.part-0001.jsonl",
+        "bytes": 31456876,
+        "records": 54037,
+        "sha256": "31e3376911d7612c372a7b7b6a94606b16a868ca86bcb2937383c674a836881f"
+      },
+      {
+        "sequence": 2,
+        "file": "temporary-replay-file-inventory-records-v3.part-0002.jsonl",
+        "bytes": 31457268,
+        "records": 53763,
+        "sha256": "092f2d828c6292804c99330e59ccda00f854eabcafcd025332b4d1c9b324d307"
+      },
+      {
+        "sequence": 3,
+        "file": "temporary-replay-file-inventory-records-v3.part-0003.jsonl",
+        "bytes": 20330459,
+        "records": 34717,
+        "sha256": "bda6f61d7ffc34eac808a0199d86efec2dc9bd35fdd9ed773986b87ad2fd96f6"
+      }
+    ]
+  },
+  "reconstruction": {
+    "method": "binary concatenation",
+    "order": "partition.parts array order",
+    "parts_relative_to": "manifest directory",
+    "destination": "original.path relative to repository root",
+    "overwrite_existing": false,
+    "verify": [
+      "each part bytes and sha256",
+      "original bytes, sha256, git_blob_oid, records and mode"
+    ],
+    "requires_reconstruction_before_existing_consumers": true,
+    "existing_recovery_scripts_read_partition_manifests": true,
+    "migration_status": "PARTITIONED_ORIGINAL_IS_LOCAL_DERIVED",
+    "command": "python3 -B agent/research/final-intensive-20261121/restore_jsonl_partitions_v1.py"
+  },
+  "publication_sanitization": {
+    "scope": "Public source inventory projection",
+    "private_records_withheld": 5237,
+    "original_preserved_locally": true,
+    "original_results_rerun": false
+  }
+}

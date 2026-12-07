@@ -1,0 +1,45 @@
+require_relative '/app/backend/lib/documentation/command'
+$stdout.sync = true
+mode = ENV.fetch('EVIDENCE_STRATEGY', 'corrected')
+base = '/app/backend/storage/makedocs/evaluations/units-evidence-20261128-' + mode
+FileUtils.mkdir_p(base)
+if mode == 'previous'
+  load '/agent/research/makedocs-reliability-20261127/evidence-first-20261128/first_generation.rb.before'
+  load '/agent/research/makedocs-reliability-20261127/evidence-first-20261128/project_authoring.rb.before'
+end
+examples = {
+  'parameters' => ["def scale(value, factor):\n    if value < 0:\n        return 0\n    return value * factor\n", 0],
+  'literal' => ["def label(value):\n    if value == 0:\n        return \"empty\"\n    return \"present\"\n", 2],
+  'branch' => ["def clamp(value):\n    if value < 0:\n        return 0\n    return value\n", 1],
+  'call' => ["def clamp(value):\n    if value < 0:\n        return 0\n    return value\n\ndef normalize(value):\n    return clamp(value)\n", 1],
+  'configuration' => ["LIMIT = 7\n\ndef bounded(value):\n    if value > LIMIT:\n        return LIMIT\n    return value\n", 0],
+  'architecture' => ["def clamp(value):\n    if value < 0:\n        return 0\n    return value\n\ndef main(value):\n    return clamp(value)\n", 0]
+}
+summary = []
+examples.select! { |name, _| name == ENV.fetch('EVIDENCE_CASE', 'parameters') }
+examples.each do |name, (source, index)|
+  c = Documentation::Command.new(ENV.to_h.merge('DOCS_AGENT' => '/agent', 'DOCS_LIBRARY' => '/docs', 'DOCS_REQUEST_TIMEOUT' => '300'))
+  dir = base + '/' + name
+  FileUtils.mkdir_p(dir)
+  c.instance_variable_set(:@attempt_directory, dir)
+  c.instance_variable_set(:@active_project_identity, {'name' => 'Evidence Sample', 'id' => 'evidence-sample'})
+  c.instance_variable_set(:@project_language, {'language' => 'Python'})
+  files = {'sample.py' => source}
+  out,err,status = Open3.capture3('python3','/app/backend/lib/documentation/project_structure.py',stdin_data: JSON.generate(files))
+  raise err unless status.success?
+  c.instance_variable_set(:@project_structure,JSON.parse(out))
+  cards = c.first_generation_cards(files)
+  cards = cards.select { |_,card| card['symbol'] == 'normalize' || card['symbol'] == 'clamp' } if name == 'call'
+  topic = {'id' => 'architecture/execution-flow','title_en' => 'Architecture and execution flow'}
+  topic['id'] = 'internals/components' unless name == 'architecture'
+  key = c.digest(JSON.generate([mode,files,cards]))
+  File.write(dir + '/source.json', JSON.pretty_generate(files:files,cards:cards,structure:c.instance_variable_get(:@project_structure)))
+  begin
+    result = c.first_generation_paragraph(topic,cards,files,c.first_generation_context,key,index)
+    summary << {name:name,status:'accepted',candidate:result}
+  rescue StandardError => e
+    summary << {name:name,status:'rejected',error:e.message}
+  end
+  File.write(base+'/summary.json',JSON.pretty_generate(summary))
+  puts JSON.generate(summary.last)
+end

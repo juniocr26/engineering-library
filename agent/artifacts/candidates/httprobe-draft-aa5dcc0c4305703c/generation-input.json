@@ -1,0 +1,110 @@
+{
+  "project_slug": "httprobe",
+  "model": "llama3.2:3b",
+  "policy": "draft",
+  "requested_policy": "strict",
+  "authoring_mode": "progressive-bilingual-local-delivery-with-post-generation-review",
+  "implementation_sha256": {
+    "first_generation.rb": "7bcadf79ed3875b022ea8d3330e4499aa4cc3041afd1f66d0f7ed224e0851231",
+    "draft_generation.rb": "a618b5be97a9e2a99b15e524223d1e4600c41126d1693b8f2a3fa1719f0cfeac"
+  },
+  "model_identity": {
+    "model": "llama3.2:3b",
+    "digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72"
+  },
+  "initialization": {
+    "identity": "Engineering Library MakeDocs",
+    "loaded": {
+      "init/config/runtime.json": "445f6ab62c0f73c213168743c963dae1b8bb0100df95da529cdbb6fc29095916",
+      "harness/responsibilities.json": "f831ab740c094fefdd264ac0bf9e6d3958c40e256c8ea37e09b7efefd6f57e6d",
+      "init/rules/operational.md": "f196a0323d3a6bb976c9478a55e10a5431934e6e85d951f98477e5efe81de254",
+      "init/documentation-standards/references.json": "22e893454fdf17d5baeca877f6f2eae10c2cebe417b451da255487816dfcd611",
+      "engineering-library/en/training/documentation-standard.md": "98709e12ac905dedbae518baf3f6b668d68ebb0d0466c0a1a29a2e6964190e89",
+      "engineering-library/pt-br/training/documentation-standard.md": "4df9c3df68f0606fa3bc73f0a0cf10795d78efcf1af0bd5809413a46e1588478",
+      "knowledge/indexes/runtime.json": "0b5906282da1eed67ef465dcc1dee77f82c30a31c8e2e6ae58327456e8d73c6b",
+      "skills/evidence/SKILL.md": "951ed8be12bc9819a4bbe74161822b1199d14c8146a6eb74396773ca21532022",
+      "skills/authoring/project.md": "7fcbefcdc3f8e9cb9b6d9cbd7fa8989b1a93e71b16ce66fd04404c7ef1b3e5dd",
+      "skills/review/SKILL.md": "d0890206f38f40c1d92ae0cb1bc6bc6678d925e8695e14817f10cb7d4e8d23a2"
+    },
+    "mandatory_context_sha256": "dc343016c457b9ef41c1b2ae45b2eb1c77d697e6d4f38a29d1e123fc31e281f8",
+    "context_bytes": 12139,
+    "knowledge_selection": [
+      {
+        "id": "skills/evidence/SKILL.md",
+        "version": "existing-content-sha256",
+        "tasks": [
+          "generation"
+        ],
+        "sha256": "951ed8be12bc9819a4bbe74161822b1199d14c8146a6eb74396773ca21532022"
+      },
+      {
+        "id": "skills/authoring/project.md",
+        "version": "image-formats-2026-12-06",
+        "tasks": [
+          "generation"
+        ],
+        "sha256": "7fcbefcdc3f8e9cb9b6d9cbd7fa8989b1a93e71b16ce66fd04404c7ef1b3e5dd"
+      },
+      {
+        "id": "skills/review/SKILL.md",
+        "version": "existing-content-sha256",
+        "tasks": [
+          "evaluation"
+        ],
+        "sha256": "d0890206f38f40c1d92ae0cb1bc6bc6678d925e8695e14817f10cb7d4e8d23a2"
+      }
+    ],
+    "policy": "strict",
+    "evaluation_answers_loaded": false
+  },
+  "source_snapshot": {
+    "files": {
+      "main.go": "package main\n\nimport (\n\t\"bufio\"\n\t\"crypto/tls\"\n\t\"flag\"\n\t\"fmt\"\n\t\"io\"\n\t\"io/ioutil\"\n\t\"net\"\n\t\"net/http\"\n\t\"os\"\n\t\"strings\"\n\t\"sync\"\n\t\"time\"\n)\n\ntype probeArgs []string\n\nfunc (p *probeArgs) Set(val string) error {\n\t*p = append(*p, val)\n\treturn nil\n}\n\nfunc (p probeArgs) String() string {\n\treturn strings.Join(p, \",\")\n}\n\nfunc main() {\n\n\t// concurrency flag\n\tvar concurrency int\n\tflag.IntVar(&concurrency, \"c\", 20, \"set the concurrency level (split equally between HTTPS and HTTP requests)\")\n\n\t// probe flags\n\tvar probes probeArgs\n\tflag.Var(&probes, \"p\", \"add additional probe (proto:port)\")\n\n\t// skip default probes flag\n\tvar skipDefault bool\n\tflag.BoolVar(&skipDefault, \"s\", false, \"skip the default probes (http:80 and https:443)\")\n\n\t// timeout flag\n\tvar to int\n\tflag.IntVar(&to, \"t\", 10000, \"timeout (milliseconds)\")\n\n\t// prefer https\n\tvar preferHTTPS bool\n\tflag.BoolVar(&preferHTTPS, \"prefer-https\", false, \"only try plain HTTP if HTTPS fails\")\n\n\t// HTTP method to use\n\tvar method string\n\tflag.StringVar(&method, \"method\", \"GET\", \"HTTP method to use\")\n\n\tflag.Parse()\n\n\t// make an actual time.Duration out of the timeout\n\ttimeout := time.Duration(to * 1000000)\n\n\tvar tr = &http.Transport{\n\t\tMaxIdleConns:      30,\n\t\tIdleConnTimeout:   time.Second,\n\t\tDisableKeepAlives: true,\n\t\tTLSClientConfig:   &tls.Config{InsecureSkipVerify: true},\n\t\tDialContext: (&net.Dialer{\n\t\t\tTimeout:   timeout,\n\t\t\tKeepAlive: time.Second,\n\t\t}).DialContext,\n\t}\n\n\tre := func(req *http.Request, via []*http.Request) error {\n\t\treturn http.ErrUseLastResponse\n\t}\n\n\tclient := &http.Client{\n\t\tTransport:     tr,\n\t\tCheckRedirect: re,\n\t\tTimeout:       timeout,\n\t}\n\n\t// domain/port pairs are initially sent on the httpsURLs channel.\n\t// If they are listening and the --prefer-https flag is set then\n\t// no HTTP check is performed; otherwise they're put onto the httpURLs\n\t// channel for an HTTP check.\n\thttpsURLs := make(chan string)\n\thttpURLs := make(chan string)\n\toutput := make(chan string)\n\n\t// HTTPS workers\n\tvar httpsWG sync.WaitGroup\n\tfor i := 0; i < concurrency/2; i++ {\n\t\thttpsWG.Add(1)\n\n\t\tgo func() {\n\t\t\tfor url := range httpsURLs {\n\n\t\t\t\t// always try HTTPS first\n\t\t\t\twithProto := \"https://\" + url\n\t\t\t\tif isListening(client, withProto, method) {\n\t\t\t\t\toutput <- withProto\n\n\t\t\t\t\t// skip trying HTTP if --prefer-https is set\n\t\t\t\t\tif preferHTTPS {\n\t\t\t\t\t\tcontinue\n\t\t\t\t\t}\n\t\t\t\t}\n\n\t\t\t\thttpURLs <- url\n\t\t\t}\n\n\t\t\thttpsWG.Done()\n\t\t}()\n\t}\n\n\t// HTTP workers\n\tvar httpWG sync.WaitGroup\n\tfor i := 0; i < concurrency/2; i++ {\n\t\thttpWG.Add(1)\n\n\t\tgo func() {\n\t\t\tfor url := range httpURLs {\n\t\t\t\twithProto := \"http://\" + url\n\t\t\t\tif isListening(client, withProto, method) {\n\t\t\t\t\toutput <- withProto\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t}\n\n\t\t\thttpWG.Done()\n\t\t}()\n\t}\n\n\t// Close the httpURLs channel when the HTTPS workers are done\n\tgo func() {\n\t\thttpsWG.Wait()\n\t\tclose(httpURLs)\n\t}()\n\n\t// Output worker\n\tvar outputWG sync.WaitGroup\n\toutputWG.Add(1)\n\tgo func() {\n\t\tfor o := range output {\n\t\t\tfmt.Println(o)\n\t\t}\n\t\toutputWG.Done()\n\t}()\n\n\t// Close the output channel when the HTTP workers are done\n\tgo func() {\n\t\thttpWG.Wait()\n\t\tclose(output)\n\t}()\n\n\t// accept domains on stdin\n\tsc := bufio.NewScanner(os.Stdin)\n\tfor sc.Scan() {\n\t\tdomain := strings.ToLower(sc.Text())\n\n\t\t// submit standard port checks\n\t\tif !skipDefault {\n\t\t\thttpsURLs <- domain\n\t\t}\n\n\t\t// Adding port templates\n\t\txlarge := []string{\"81\", \"300\", \"591\", \"593\", \"832\", \"981\", \"1010\", \"1311\", \"2082\", \"2087\", \"2095\", \"2096\", \"2480\", \"3000\", \"3128\", \"3333\", \"4243\", \"4567\", \"4711\", \"4712\", \"4993\", \"5000\", \"5104\", \"5108\", \"5800\", \"6543\", \"7000\", \"7396\", \"7474\", \"8000\", \"8001\", \"8008\", \"8014\", \"8042\", \"8069\", \"8080\", \"8081\", \"8088\", \"8090\", \"8091\", \"8118\", \"8123\", \"8172\", \"8222\", \"8243\", \"8280\", \"8281\", \"8333\", \"8443\", \"8500\", \"8834\", \"8880\", \"8888\", \"8983\", \"9000\", \"9043\", \"9060\", \"9080\", \"9090\", \"9091\", \"9200\", \"9443\", \"9800\", \"9981\", \"12443\", \"16080\", \"18091\", \"18092\", \"20720\", \"28017\"}\n\t\tlarge := []string{\"81\", \"591\", \"2082\", \"2087\", \"2095\", \"2096\", \"3000\", \"8000\", \"8001\", \"8008\", \"8080\", \"8083\", \"8443\", \"8834\", \"8888\"}\n\n\t\t// submit any additional proto:port probes\n\t\tfor _, p := range probes {\n\t\t\tswitch p {\n\t\t\tcase \"xlarge\":\n\t\t\t\tfor _, port := range xlarge {\n\t\t\t\t\thttpsURLs <- fmt.Sprintf(\"%s:%s\", domain, port)\n\t\t\t\t}\n\t\t\tcase \"large\":\n\t\t\t\tfor _, port := range large {\n\t\t\t\t\thttpsURLs <- fmt.Sprintf(\"%s:%s\", domain, port)\n\t\t\t\t}\n\t\t\tdefault:\n\t\t\t\tpair := strings.SplitN(p, \":\", 2)\n\t\t\t\tif len(pair) != 2 {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\n\t\t\t\t// This is a little bit funny as \"https\" will imply an\n\t\t\t\t// http check as well unless the --prefer-https flag is\n\t\t\t\t// set. On balance I don't think that's *such* a bad thing\n\t\t\t\t// but it is maybe a little unexpected.\n\t\t\t\tif strings.ToLower(pair[0]) == \"https\" {\n\t\t\t\t\thttpsURLs <- fmt.Sprintf(\"%s:%s\", domain, pair[1])\n\t\t\t\t} else {\n\t\t\t\t\thttpURLs <- fmt.Sprintf(\"%s:%s\", domain, pair[1])\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\n\t// once we've sent all the URLs off we can close the\n\t// input/httpsURLs channel. The workers will finish what they're\n\t// doing and then call 'Done' on the WaitGroup\n\tclose(httpsURLs)\n\n\t// check there were no errors reading stdin (unlikely)\n\tif err := sc.Err(); err != nil {\n\t\tfmt.Fprintf(os.Stderr, \"failed to read input: %s\\n\", err)\n\t}\n\n\t// Wait until the output waitgroup is done\n\toutputWG.Wait()\n}\n\nfunc isListening(client *http.Client, url, method string) bool {\n\n\treq, err := http.NewRequest(method, url, nil)\n\tif err != nil {\n\t\treturn false\n\t}\n\n\treq.Header.Add(\"Connection\", \"close\")\n\treq.Close = true\n\n\tresp, err := client.Do(req)\n\tif resp != nil {\n\t\tio.Copy(ioutil.Discard, resp.Body)\n\t\tresp.Body.Close()\n\t}\n\n\tif err != nil {\n\t\treturn false\n\t}\n\n\treturn true\n}\n",
+      "go.mod": "module github.com/tomnomnom/httprobe\n\ngo 1.18\n",
+      "README.md": "# httprobe\n\nTake a list of domains and probe for working http and https servers.\n\n## Install\n\n```\n▶ go install github.com/tomnomnom/httprobe@latest\n```\n\n## Basic Usage\n\nhttprobe accepts line-delimited domains on `stdin`:\n\n```\n▶ cat recon/example/domains.txt\nexample.com\nexample.edu\nexample.net\n▶ cat recon/example/domains.txt | httprobe\nhttp://example.com\nhttp://example.net\nhttp://example.edu\nhttps://example.com\nhttps://example.edu\nhttps://example.net\n```\n\n## Extra Probes\n\nBy default httprobe checks for HTTP on port 80 and HTTPS on port 443. You can add additional\nprobes with the `-p` flag by specifying a protocol and port pair:\n\n```\n▶ cat domains.txt | httprobe -p http:81 -p https:8443\n```\n\n## Concurrency\n\nYou can set the concurrency level with the `-c` flag:\n\n```\n▶ cat domains.txt | httprobe -c 50\n```\n\n## Timeout\n\nYou can change the timeout by using the `-t` flag and specifying a timeout in milliseconds:\n\n```\n▶ cat domains.txt | httprobe -t 20000\n```\n\n## Skipping Default Probes\n\nIf you don't want to probe for HTTP on port 80 or HTTPS on port 443, you can use the\n`-s` flag. You'll need to specify the probes you do want using the `-p` flag:\n\n```\n▶ cat domains.txt | httprobe -s -p https:8443\n```\n\n## Prefer HTTPS\n\nSometimes you don't care about checking HTTP if HTTPS is working. You can do that with the `--prefer-https` flag:\n\n```\n▶ cat domains.txt | httprobe --prefer-https\n```\n\n## Docker\n\nBuild the docker container:\n\n```\n▶ docker build -t httprobe .\n```\n\nRun the container, passing the contents of a file into stdin of the process inside the container. `-i` is required to correctly map `stdin` into the container and to the `httprobe` binary.\n\n```\n▶ cat domains.txt | docker run -i httprobe <args>\n```\n\n"
+    },
+    "candidate_count": 2,
+    "omitted_count": 0,
+    "selection": "bounded-default-expanded",
+    "budget_omissions": [],
+    "safety_omissions": [],
+    "source_analysis_bytes": 5652,
+    "model_context_policy": "complete safe files up to 1 MiB, chapter-level physical source cards bounded independently",
+    "generated_source_omissions": [],
+    "byte_budget": 24576,
+    "file_limit": 4,
+    "test_inventory": []
+  },
+  "source_revision_checksum": "013bc31fc61a700b1abf8cbe06dd61cd19ca1e5ec5940df5b7c02e9f004f17e0",
+  "validation_origin": "httprobe-draft-877ea1d18b9c5b35",
+  "purpose": "one untouched bilingual sentence from the existing delivered FAQ; not full-book acceptance",
+  "official_review_baseline": {
+    "/docs/httprobe/en/README.md": "75f7d9f7315a16ac674b37c53305f77dbfa3140fe9599747dc01b2b7a1815e1f",
+    "/docs/httprobe/en/architecture/execution-flow.md": "f897d0ba8cfc7b342968d9c3c7ea18c42e0f86802669b6c6907f7a31a042d267",
+    "/docs/httprobe/en/architecture/index.md": "59ac7e1243ec2c0ff4345fd228deefd600705321b4533ad9cc599c4e0cfda3a6",
+    "/docs/httprobe/en/bio.md": "6f10a7cfccfde36901ab42cddb409792088d5c42803d3ff58c486fc82f5fe1b4",
+    "/docs/httprobe/en/faq/implementation-decisions.md": "478a9d2ca8695dc4d909f2b5d3c6d4e50f8813e22f396e349eafffa791db3112",
+    "/docs/httprobe/en/faq/index.md": "92c04ff9145349e841294a9893e47756ce2b2f4005765432fb6d5b9bc1a379bb",
+    "/docs/httprobe/en/guides/index.md": "dd7e11e35b72d772de70d03e460f96ee7b2e02274da310f6c374686f7a908935",
+    "/docs/httprobe/en/guides/source-workflow.md": "b71e1349dfa8b301a6256be130f3cb45b098d4badf23e8cb8bcb0f7c6dc9219a",
+    "/docs/httprobe/en/index.md": "bd30f90bcff0e613be41d6b881605e0ad67db170ee10519160c1ab3b5a623f39",
+    "/docs/httprobe/en/internals/components.md": "08119bff0c4e6033ea1ba6c7f9e65cf3d407800010dc8a5992d54f1b898f3dab",
+    "/docs/httprobe/en/internals/index.md": "4cfcf482bd6b44d444a97fc6f71787ab79d70c4cc03ad4f239c92e951aed7f2b",
+    "/docs/httprobe/pt-br/README.md": "6bda702b43d2fc5474f8a35b6a9fcd0cd22c1e45f51e04d049bc6cc7892c7760",
+    "/docs/httprobe/pt-br/architecture/execution-flow.md": "a07366e53c9f5e444b51bb3a9f1b3cdd2c399b884504dbc257ffb82689fd4da7",
+    "/docs/httprobe/pt-br/architecture/index.md": "8c2da015e8a4e94e39c89580f3f31e40f53c0303689449e9bec858040bc9ad50",
+    "/docs/httprobe/pt-br/bio.md": "95146efff8b02bdd760cd3cdd1b3f8f1a1b511983250843b021610c30ad4b1dd",
+    "/docs/httprobe/pt-br/faq/implementation-decisions.md": "22afb44f435d956ae7baff1235f39af8b16b4091d3012a6ff143437a5f9a74f9",
+    "/docs/httprobe/pt-br/faq/index.md": "7ae408896b801fbb1b268c068e074a047c6710dda9f9553541728b94812e45a0",
+    "/docs/httprobe/pt-br/guides/index.md": "61f4bbc2f7fef02e1ce10633f817b0311ab555c164b2c2121f40c701e22e9c0a",
+    "/docs/httprobe/pt-br/guides/source-workflow.md": "02988731c0a1e1fe0a1ebffd1c355ec45852a0ce4724da8f682f3d1f58f95b7e",
+    "/docs/httprobe/pt-br/index.md": "bb73ddd5c9e4a3c94efd0aef4ff4dc361e35b8f7a15b4916a17ff69e94625df9",
+    "/docs/httprobe/pt-br/internals/components.md": "88412ad2658ea7119f133d5a115e7ab31b1c643c49eadc81c4b53045ff4d49a1",
+    "/docs/httprobe/pt-br/internals/index.md": "093e8de756859086713391deeb9b9a76da71e80a367af30fbc2c30333871d7dd"
+  },
+  "model_roles": {
+    "generation": "llama3.2:3b",
+    "evaluation": "llama3.2:3b",
+    "independent_configuration": false
+  }
+}

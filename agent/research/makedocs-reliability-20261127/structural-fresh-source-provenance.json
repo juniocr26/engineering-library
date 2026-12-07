@@ -1,0 +1,16 @@
+{
+  "status": "temporary isolated source only; no prepared documentation or expected model prose",
+  "projects": {
+    "validation-go-s2": {
+      "go.mod": "module example.invalid/stock-window\n\ngo 1.23\n",
+      "main.go": "package main\nimport \"fmt\"\nfunc remaining(stock int, reserved int) int {\n    if stock < 0 { return 0 }\n    return stock - reserved\n}\nfunc label(count int) string {\n    if count == 0 { return \"vacant\" }\n    return \"occupied\"\n}\nfunc main() { fmt.Println(label(remaining(7, 2))) }\n"
+    },
+    "validation-python-s2": {
+      "stock.py": "def remaining(stock, reserved):\n    if stock < 0:\n        return 0\n    return stock - reserved\n\ndef label(count):\n    if count == 0:\n        return \"vacant\"\n    return \"occupied\"\n\ndef main():\n    print(label(remaining(7, 2)))\n\nif __name__ == \"__main__\":\n    main()\n"
+    },
+    "validation-rust-s2": {
+      "Cargo.toml": "[package]\nname = \"stock-window\"\nversion = \"0.1.0\"\nedition = \"2021\"\n",
+      "src/main.rs": "fn remaining(stock: i32, reserved: i32) -> i32 {\n    if stock < 0 { return 0; }\n    return stock - reserved;\n}\nfn label(count: i32) -> &'static str {\n    if count == 0 { return \"vacant\"; }\n    return \"occupied\";\n}\nfn main() { println!(\"{}\", label(remaining(7, 2))); }\n"
+    }
+  }
+}

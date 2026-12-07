@@ -1,0 +1,41 @@
+require '/app/backend/lib/documentation/command'
+require 'prism'
+STDOUT.sync = true
+module PreservedCompletedStages
+  def call_model(body)
+    normalized = JSON.parse(JSON.generate(prepare_model_request(body)))
+    queue = @preserved_completed_stages
+    if queue && !queue.empty?
+      record = queue.shift
+      raise Documentation::Error, 'preserved completed request differs from current request; unsafe replay refused' unless normalized == record.fetch('request')
+      identity = verify_model_identity(prepare_model_request(body))
+      envelope = record.fetch('response')
+      raise Documentation::Error, 'preserved response incomplete or wrong model' unless envelope['done'] && envelope['done_reason'] == 'stop' && envelope['model'] == identity.fetch('model')
+      audit('campaign_completed_stage_reused', { request_sha256: digest(JSON.generate(normalized)), original_response_sha256: record.fetch('response_sha256'), original_model: envelope['model'], original_metrics: envelope.slice('total_duration', 'prompt_eval_count', 'eval_count'), inference_repeated: false })
+      return { 'result' => JSON.parse(envelope.fetch('message').fetch('content')), 'request' => prepare_model_request(body), 'response' => envelope }
+    end
+    if @preserved_pending_review
+      raise Documentation::Error, 'pending review request differs from preserved continuation; unsafe replay refused' unless normalized == @preserved_pending_review
+      audit('campaign_pending_review_verified', { request_sha256: digest(JSON.generate(normalized)), completed_prefix_reused: true })
+      @preserved_pending_review = nil
+    end
+    super(body)
+  end
+end
+original = '/agent/research/docker-model-selection-20261128/resume-04/qwen354-native-relations-nonthink09-pipeline.ndjson'
+rows = File.readlines(original).map { |line| JSON.parse(line) }
+requests = rows.select { |row| row['event'] == 'model_request' }.map { |row| row.fetch('payload') }
+responses = rows.select { |row| row['event'] == 'model_response' }.map { |row| row.fetch('payload') }
+raise 'expected exactly two completed stages and one pending review' unless requests.size == 3 && responses.size == 2
+completed = responses.each_with_index.map { |row, index| { 'request' => requests[index], 'response' => JSON.parse(row.fetch('body')), 'response_sha256' => row.fetch('historical_original_body_sha256') } }
+prefix = Module.new do
+  define_method(:initialize) do |*args|
+    super(*args)
+    @preserved_completed_stages = completed.dup
+    @preserved_pending_review = requests.fetch(2)
+    singleton_class.prepend(PreservedCompletedStages)
+  end
+end
+Documentation::Command.prepend(prefix)
+puts JSON.generate(event: 'campaign_resume_prefix', original_trace: original, reused_completed_stage_count: 2, next_live_stage: 'existing normal factual review, followed only by existing bounded corrections', production_default_unchanged: true)
+load '/agent/research/docker-model-selection-20261128/resume-04/candidate-native-probe.rb.source'

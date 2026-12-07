@@ -1,0 +1,32 @@
+import json,re,sys
+from pathlib import Path
+p=Path('agent/research/docker-model-selection-20261128/resume-03')
+out={}
+for f in p.glob('*-pipeline.ndjson'):
+ rows=[json.loads(s) for s in f.read_text().splitlines() if s.strip()];responses=[];contexts=[]
+ for r in rows:
+  if r.get('event')=='model_request':contexts.append(r['payload'].get('options',{}).get('num_ctx'))
+  if r.get('event')=='model_response':
+   b=json.loads(r['payload']['body']);content=b.get('message',{}).get('content','');valid=True
+   try:json.loads(content)
+   except (ValueError,TypeError):valid=False
+   responses.append({'seconds':b.get('total_duration',0)/1e9,'tokens':b.get('eval_count'),'tokens_per_second':b.get('eval_count',0)/(b.get('eval_duration',1)/1e9),'json_valid':valid,'done_reason':b.get('done_reason')})
+ name=f.name.removesuffix('-pipeline.ndjson');mf=p/(name+'-memory.ndjson');samples=[json.loads(s) for s in mf.read_text().splitlines()] if mf.exists() else []
+ anon=[];cg=[];avail=[];host=[];oom=[];services={};totals=[]
+ for s in samples:
+  lines=s.get('ollama','').splitlines()
+  if lines and lines[0].isdigit():cg.append(int(lines[0]))
+  for l in lines:
+   if l.startswith('anon '):anon.append(int(l.split()[1]))
+   if l.startswith('MemAvailable:'):avail.append(int(l.split()[1])*1024)
+   if l.startswith('oom_kill '):oom.append(int(l.split()[1]))
+  if 'host' in s:host.append(s['host'])
+  total=0
+  for l in s.get('stats','').splitlines():
+   m=re.match(r'(\S+)\s+([\d.]+)([KMG]iB|B)',l)
+   if m:
+    v=float(m[2])*{'B':1,'KiB':1024,'MiB':1048576,'GiB':1073741824}[m[3]];services[m[1]]=max(services.get(m[1],0),v);total+=v
+  if total:totals.append(total)
+ out[name]={'responses':responses,'contexts':sorted(set(x for x in contexts if x)),'accepted_units':sum(r.get('event')=='first_generation_accepted_unit' for r in rows),'rejected_attempts':sum(r.get('event')=='first_generation_rejected_unit' for r in rows),'terminal':[r for r in rows if r.get('event','').startswith('campaign_unit')],'max_anon_bytes':max(anon,default=None),'max_cgroup_bytes':max(cg,default=None),'min_vm_available_bytes':min(avail,default=None),'oom_kill_max':max(oom,default=None),'service_max_bytes':services,'max_sampled_application_total_bytes':max(totals,default=None),'host_observations':host,'knowledge_events':sorted(set(r['event'] for r in rows if 'knowledge' in r.get('event','')))}
+(p/'evaluation-summary.json').write_text(json.dumps(out,indent=2)+'\n')
+for n,j in out.items():print(n,'calls',len(j['responses']),'accepted',j['accepted_units'],'terminal',bool(j['terminal']),'last',j['terminal'][-1].get('error','success') if j['terminal'] else 'running')

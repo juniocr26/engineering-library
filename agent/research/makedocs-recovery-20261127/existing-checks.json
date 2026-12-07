@@ -1,0 +1,20 @@
+{
+  "current": {
+    "runs": 129,
+    "assertions": 725,
+    "failures": 12,
+    "errors": 11
+  },
+  "head_command_baseline": {
+    "runs": 129,
+    "assertions": 725,
+    "failures": 12,
+    "errors": 11
+  },
+  "comparison": "same failing cases and counts; baseline Command from git show HEAD with same existing dependencies in isolated temporary copy",
+  "limitations": "does not establish full regression coverage; permanent test files unchanged",
+  "commands": [
+    "docker compose exec -T backend bundle exec ruby -Itest/offline -e ARGV.each-require existing documentation_command/project/attempt_preservation offline tests",
+    "git show HEAD:backend/lib/documentation/command.rb piped to isolated Docker tempdir with same tests"
+  ]
+}

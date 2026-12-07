@@ -1,0 +1,36 @@
+import os, signal, subprocess, shlex, time, json, datetime
+from pathlib import Path
+p = Path('agent/research/docker-model-selection-20261128/resume-04')
+name = 'coder7-relations-reversed05'
+suffix = 'run-linear-probe.py.source ' + name + ' reversed 2'
+lines = subprocess.check_output(['ps', '-axww', '-o', 'pid=,ppid=,command='], text=True).splitlines()
+matches = []
+for line in lines:
+    fields = line.strip().split(None, 2)
+    if len(fields) != 3: continue
+    command = fields[2]
+    if command.endswith(suffix) and Path(shlex.split(command)[0]).name.lower().startswith('python'):
+        matches.append((int(fields[0]), command))
+if len(matches) != 1: raise SystemExit('Refuse ambiguous temporary supervisor: ' + str(matches))
+pid, command = matches[0]
+receipt = {'recorded_at': datetime.datetime.now(datetime.timezone.utc).isoformat(), 'temporary_supervisor_pid': pid, 'exact_command': command, 'reason': 'Complete active translation retry and review without regenerating already preserved English; original 1200-second unit ceiling insufficient at current throughput', 'extension_seconds_max': 900, 'application_services_paused': False, 'state': 'temporary supervisor paused; inference child and existing memory monitor continue'}
+path = p / 'active-supervision-extension.json'
+path.write_text(json.dumps(receipt, indent=2) + '\n')
+os.kill(pid, signal.SIGSTOP)
+started = time.monotonic()
+try:
+    while time.monotonic() - started < 900:
+        audit = (p / (name + '-pipeline.ndjson')).read_text()
+        if any(token in audit for token in ['"event":"campaign_unit_result"', '"event":"campaign_unit_error"']):
+            receipt['terminal_observed'] = True
+            break
+        time.sleep(2)
+finally:
+    current = subprocess.run(['ps', '-p', str(pid), '-o', 'command='], capture_output=True, text=True).stdout.strip()
+    if current == command:
+        os.kill(pid, signal.SIGCONT)
+        receipt['supervisor_resumed'] = True
+    receipt['state'] = 'supervision resumed; completed child reaped or original bounded timeout handles still-running caller'
+    receipt['finished_at'] = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    path.write_text(json.dumps(receipt, indent=2) + '\n')
+    print(json.dumps(receipt))

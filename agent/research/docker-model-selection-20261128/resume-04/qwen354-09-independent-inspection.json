@@ -1,0 +1,27 @@
+{
+  "recorded_at": "2026-11-30T00:19:46.138733+00:00",
+  "model": "qwen3.5:4b",
+  "runtime_digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+  "mode": "think=false explicitly recorded; not a repeat of reasoning2048exhaustion",
+  "structured_output": "completed validJSON, done_reason=stop,206tokens below500budget",
+  "material_source_mismatches": [
+    {
+      "documentation": "body contains a chat transport mode",
+      "source": "checks instance variable @transport; no body transport field is checked"
+    },
+    {
+      "documentation": "role/content keys with string values",
+      "source": "only message[:content] is checked as String; role value not type-checked"
+    },
+    {
+      "documentation": "required calculated by summing contentbytes, prediction and512",
+      "source": "also adds64*messages.size; explicit calculation explanation omitted this nonconstant term"
+    }
+  ],
+  "additional_cautions": [
+    "clamp wording does not clearly state the inner maximum/floor operation",
+    "2048-byte boundary gives an unsupported unit to the context rounding heuristic"
+  ],
+  "review_and_translation": "English passed mechanical guard but independent source inspection rejected it; active translation stopped before any automatic review; no false review acceptance claimed for this run",
+  "decision": "not eligible for activation; stop further model rotation; keep operational Llama fallback, not a validated reliable documentation model"
+}

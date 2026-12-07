@@ -1,0 +1,372 @@
+{
+  "at": "2026-11-28T11:10:15.816156+00:00",
+  "implementation_sha256": {
+    "backend/lib/documentation/command.rb": "ca7b92d5e90d9dd16d23c2bcf407896fe5a451a03a88e936f98ce2f5dd4f27e9",
+    "backend/lib/documentation/first_generation.rb": "3651f3a58b14b4e22db3257574b6d1febc54d2c0ff5f9e7928f9398ed1c4dedc"
+  },
+  "commands": {
+    "deterministic": "docker exec -w /app/backend engineering-library-backend-1 bundle exec ruby /tmp/makedocs-qualified-claim.rb",
+    "journal_integrity": "docker exec -w /app/backend engineering-library-backend-1 bundle exec ruby /tmp/makedocs-unit-recovery-check.rb",
+    "runtime": "python3 -B agent/recovery/bootstrap.py runtime"
+  },
+  "results": {
+    "deterministic": {
+      "publication_preflight": {
+        "created_final_directories": false,
+        "symlinks_rejected": true
+      },
+      "languages": {
+        "sample.py": {
+          "arithmetic_correct": {
+            "claims": [
+              {
+                "claim": "scale(2, -2) returns -4",
+                "evidence_id": "S1",
+                "path": "sample.py",
+                "first": 1,
+                "last": 4,
+                "source_sha256": "bd4862bddbec3e3b640b66aa0b9795ad955cb29aa033d702a872d3712cbac283",
+                "method": "closed-static-expression-case",
+                "status": "verified",
+                "expected": "-4",
+                "actual": "-4",
+                "uncertainty": "No decorators, calls, mutation, loops, overloads or runtime/type/name-binding certification. All numeric literals and arithmetic intermediates are restricted to signed 8-bit bounds; native string escapes, rune/character literals and mixed-type comparisons are excluded."
+              }
+            ],
+            "issues": [],
+            "unverified_prose": true,
+            "scope": "Explicit closed call/result statements and refutable sign guarantees only; remaining prose requires independent source review. Static examples do not certify arbitrary runtime semantics."
+          },
+          "arithmetic_wrong": {
+            "claims": [
+              {
+                "claim": "scale(2, -2) returns 4",
+                "evidence_id": "S1",
+                "path": "sample.py",
+                "first": 1,
+                "last": 4,
+                "source_sha256": "bd4862bddbec3e3b640b66aa0b9795ad955cb29aa033d702a872d3712cbac283",
+                "method": "closed-static-expression-case",
+                "status": "contradicted",
+                "expected": "-4",
+                "actual": "4",
+                "uncertainty": "No decorators, calls, mutation, loops, overloads or runtime/type/name-binding certification. All numeric literals and arithmetic intermediates are restricted to signed 8-bit bounds; native string escapes, rune/character literals and mixed-type comparisons are excluded."
+              }
+            ],
+            "issues": [
+              "{\"claim\":\"scale(2, -2) returns 4\",\"evidence_id\":\"S1\",\"path\":\"sample.py\",\"first\":1,\"last\":4,\"source_sha256\":\"bd4862bddbec3e3b640b66aa0b9795ad955cb29aa033d702a872d3712cbac283\",\"method\":\"closed-static-expression-case\",\"status\":\"contradicted\",\"expected\":\"-4\",\"actual\":\"4\",\"uncertainty\":\"No decorators, calls, mutation, loops, overloads or runtime/type/name-binding certification. All numeric literals and arithmetic intermediates are restricted to signed 8-bit bounds; native string escapes, rune/character literals and mixed-type comparisons are excluded.\"}"
+            ],
+            "unverified_prose": true,
+            "scope": "Explicit closed call/result statements and refutable sign guarantees only; remaining prose requires independent source review. Static examples do not certify arbitrary runtime semantics."
+          },
+          "literal_correct": {
+            "claims": [
+              {
+                "claim": "label(0) returns \"empty\"",
+                "evidence_id": "S2",
+                "path": "sample.py",
+                "first": 6,
+                "last": 9,
+                "source_sha256": "d47aca38edd779bff6a371588a0e3e0cd8a3e300006df14d9676cbc41f481cc6",
+                "method": "closed-static-expression-case",
+                "status": "verified",
+                "expected": "\"empty\"",
+                "actual": "\"empty\"",
+                "uncertainty": "No decorators, calls, mutation, loops, overloads or runtime/type/name-binding certification. All numeric literals and arithmetic intermediates are restricted to signed 8-bit bounds; native string escapes, rune/character literals and mixed-type comparisons are excluded."
+              }
+            ],
+            "issues": [],
+            "unverified_prose": true,
+            "scope": "Explicit closed call/result statements and refutable sign guarantees only; remaining prose requires independent source review. Static examples do not certify arbitrary runtime semantics."
+          },
+          "literal_wrong": {
+            "claims": [
+              {
+                "claim": "label(0) returns \"\"",
+                "evidence_id": "S2",
+                "path": "sample.py",
+                "first": 6,
+                "last": 9,
+                "source_sha256": "d47aca38edd779bff6a371588a0e3e0cd8a3e300006df14d9676cbc41f481cc6",
+                "method": "closed-static-expression-case",
+                "status": "contradicted",
+                "expected": "\"empty\"",
+                "actual": "\"\"",
+                "uncertainty": "No decorators, calls, mutation, loops, overloads or runtime/type/name-binding certification. All numeric literals and arithmetic intermediates are restricted to signed 8-bit bounds; native string escapes, rune/character literals and mixed-type comparisons are excluded."
+              }
+            ],
+            "issues": [
+              "{\"claim\":\"label(0) returns \\\"\\\"\",\"evidence_id\":\"S2\",\"path\":\"sample.py\",\"first\":6,\"last\":9,\"source_sha256\":\"d47aca38edd779bff6a371588a0e3e0cd8a3e300006df14d9676cbc41f481cc6\",\"method\":\"closed-static-expression-case\",\"status\":\"contradicted\",\"expected\":\"\\\"empty\\\"\",\"actual\":\"\\\"\\\"\",\"uncertainty\":\"No decorators, calls, mutation, loops, overloads or runtime/type/name-binding certification. All numeric literals and arithmetic intermediates are restricted to signed 8-bit bounds; native string escapes, rune/character literals and mixed-type comparisons are excluded.\"}"
+            ],
+            "unverified_prose": true,
+            "scope": "Explicit closed call/result statements and refutable sign guarantees only; remaining prose requires independent source review. Static examples do not certify arbitrary runtime semantics."
+          },
+          "false_sign_guarantee": {
+            "claims": [
+              {
+                "claim": "The function `scale` always returns a non-negative result.",
+                "evidence_id": "S1",
+                "method": "closed-static-counterexample",
+                "status": "contradicted",
+                "counterexample": {
+                  "inputs": {
+                    "value": 2,
+                    "factor": -2
+                  },
+                  "returns": -4
+                },
+                "source_sha256": "bd4862bddbec3e3b640b66aa0b9795ad955cb29aa033d702a872d3712cbac283",
+                "uncertainty": "No decorators, calls, mutation, loops, overloads or runtime/type/name-binding certification. All numeric literals and arithmetic intermediates are restricted to signed 8-bit bounds; native string escapes, rune/character literals and mixed-type comparisons are excluded."
+              }
+            ],
+            "issues": [
+              "{\"claim\":\"The function `scale` always returns a non-negative result.\",\"evidence_id\":\"S1\",\"method\":\"closed-static-counterexample\",\"status\":\"contradicted\",\"counterexample\":{\"inputs\":{\"value\":2,\"factor\":-2},\"returns\":-4},\"source_sha256\":\"bd4862bddbec3e3b640b66aa0b9795ad955cb29aa033d702a872d3712cbac283\",\"uncertainty\":\"No decorators, calls, mutation, loops, overloads or runtime/type/name-binding certification. All numeric literals and arithmetic intermediates are restricted to signed 8-bit bounds; native string escapes, rune/character literals and mixed-type comparisons are excluded.\"}"
+            ],
+            "unverified_prose": true,
+            "scope": "Explicit closed call/result statements and refutable sign guarantees only; remaining prose requires independent source review. Static examples do not certify arbitrary runtime semantics."
+          }
+        },
+        "sample.go": {
+          "arithmetic_correct": {
+            "claims": [
+              {
+                "claim": "scale(2, -2) returns -4",
+                "evidence_id": "S2",
+                "path": "sample.go",
+                "first": 2,
+                "last": 5,
+                "source_sha256": "257024cf7a0409534c8634018d503ee228e227920c04ce940ec6074ee760417f",
+                "method": "closed-static-expression-case",
+                "status": "verified",
+                "expected": "-4",
+                "actual": "-4",
+                "uncertainty": "No decorators, calls, mutation, loops, overloads or runtime/type/name-binding certification. All numeric literals and arithmetic intermediates are restricted to signed 8-bit bounds; native string escapes, rune/character literals and mixed-type comparisons are excluded."
+              }
+            ],
+            "issues": [],
+            "unverified_prose": true,
+            "scope": "Explicit closed call/result statements and refutable sign guarantees only; remaining prose requires independent source review. Static examples do not certify arbitrary runtime semantics."
+          },
+          "arithmetic_wrong": {
+            "claims": [
+              {
+                "claim": "scale(2, -2) returns 4",
+                "evidence_id": "S2",
+                "path": "sample.go",
+                "first": 2,
+                "last": 5,
+                "source_sha256": "257024cf7a0409534c8634018d503ee228e227920c04ce940ec6074ee760417f",
+                "method": "closed-static-expression-case",
+                "status": "contradicted",
+                "expected": "-4",
+                "actual": "4",
+                "uncertainty": "No decorators, calls, mutation, loops, overloads or runtime/type/name-binding certification. All numeric literals and arithmetic intermediates are restricted to signed 8-bit bounds; native string escapes, rune/character literals and mixed-type comparisons are excluded."
+              }
+            ],
+            "issues": [
+              "{\"claim\":\"scale(2, -2) returns 4\",\"evidence_id\":\"S2\",\"path\":\"sample.go\",\"first\":2,\"last\":5,\"source_sha256\":\"257024cf7a0409534c8634018d503ee228e227920c04ce940ec6074ee760417f\",\"method\":\"closed-static-expression-case\",\"status\":\"contradicted\",\"expected\":\"-4\",\"actual\":\"4\",\"uncertainty\":\"No decorators, calls, mutation, loops, overloads or runtime/type/name-binding certification. All numeric literals and arithmetic intermediates are restricted to signed 8-bit bounds; native string escapes, rune/character literals and mixed-type comparisons are excluded.\"}"
+            ],
+            "unverified_prose": true,
+            "scope": "Explicit closed call/result statements and refutable sign guarantees only; remaining prose requires independent source review. Static examples do not certify arbitrary runtime semantics."
+          },
+          "literal_correct": {
+            "claims": [
+              {
+                "claim": "label(0) returns \"empty\"",
+                "evidence_id": "S3",
+                "path": "sample.go",
+                "first": 6,
+                "last": 9,
+                "source_sha256": "ba5191c8bf788b3baa68e7dcb8744e27128838bcd14010327fd54a251995fcfc",
+                "method": "closed-static-expression-case",
+                "status": "verified",
+                "expected": "\"empty\"",
+                "actual": "\"empty\"",
+                "uncertainty": "No decorators, calls, mutation, loops, overloads or runtime/type/name-binding certification. All numeric literals and arithmetic intermediates are restricted to signed 8-bit bounds; native string escapes, rune/character literals and mixed-type comparisons are excluded."
+              }
+            ],
+            "issues": [],
+            "unverified_prose": true,
+            "scope": "Explicit closed call/result statements and refutable sign guarantees only; remaining prose requires independent source review. Static examples do not certify arbitrary runtime semantics."
+          },
+          "literal_wrong": {
+            "claims": [
+              {
+                "claim": "label(0) returns \"\"",
+                "evidence_id": "S3",
+                "path": "sample.go",
+                "first": 6,
+                "last": 9,
+                "source_sha256": "ba5191c8bf788b3baa68e7dcb8744e27128838bcd14010327fd54a251995fcfc",
+                "method": "closed-static-expression-case",
+                "status": "contradicted",
+                "expected": "\"empty\"",
+                "actual": "\"\"",
+                "uncertainty": "No decorators, calls, mutation, loops, overloads or runtime/type/name-binding certification. All numeric literals and arithmetic intermediates are restricted to signed 8-bit bounds; native string escapes, rune/character literals and mixed-type comparisons are excluded."
+              }
+            ],
+            "issues": [
+              "{\"claim\":\"label(0) returns \\\"\\\"\",\"evidence_id\":\"S3\",\"path\":\"sample.go\",\"first\":6,\"last\":9,\"source_sha256\":\"ba5191c8bf788b3baa68e7dcb8744e27128838bcd14010327fd54a251995fcfc\",\"method\":\"closed-static-expression-case\",\"status\":\"contradicted\",\"expected\":\"\\\"empty\\\"\",\"actual\":\"\\\"\\\"\",\"uncertainty\":\"No decorators, calls, mutation, loops, overloads or runtime/type/name-binding certification. All numeric literals and arithmetic intermediates are restricted to signed 8-bit bounds; native string escapes, rune/character literals and mixed-type comparisons are excluded.\"}"
+            ],
+            "unverified_prose": true,
+            "scope": "Explicit closed call/result statements and refutable sign guarantees only; remaining prose requires independent source review. Static examples do not certify arbitrary runtime semantics."
+          },
+          "false_sign_guarantee": {
+            "claims": [
+              {
+                "claim": "The function `scale` always returns a non-negative result.",
+                "evidence_id": "S2",
+                "method": "closed-static-counterexample",
+                "status": "contradicted",
+                "counterexample": {
+                  "inputs": {
+                    "value": 2,
+                    "factor": -2
+                  },
+                  "returns": -4
+                },
+                "source_sha256": "257024cf7a0409534c8634018d503ee228e227920c04ce940ec6074ee760417f",
+                "uncertainty": "No decorators, calls, mutation, loops, overloads or runtime/type/name-binding certification. All numeric literals and arithmetic intermediates are restricted to signed 8-bit bounds; native string escapes, rune/character literals and mixed-type comparisons are excluded."
+              }
+            ],
+            "issues": [
+              "{\"claim\":\"The function `scale` always returns a non-negative result.\",\"evidence_id\":\"S2\",\"method\":\"closed-static-counterexample\",\"status\":\"contradicted\",\"counterexample\":{\"inputs\":{\"value\":2,\"factor\":-2},\"returns\":-4},\"source_sha256\":\"257024cf7a0409534c8634018d503ee228e227920c04ce940ec6074ee760417f\",\"uncertainty\":\"No decorators, calls, mutation, loops, overloads or runtime/type/name-binding certification. All numeric literals and arithmetic intermediates are restricted to signed 8-bit bounds; native string escapes, rune/character literals and mixed-type comparisons are excluded.\"}"
+            ],
+            "unverified_prose": true,
+            "scope": "Explicit closed call/result statements and refutable sign guarantees only; remaining prose requires independent source review. Static examples do not certify arbitrary runtime semantics."
+          }
+        },
+        "sample.rs": {
+          "arithmetic_correct": {
+            "claims": [
+              {
+                "claim": "scale(2, -2) returns -4",
+                "evidence_id": "S1",
+                "path": "sample.rs",
+                "first": 1,
+                "last": 4,
+                "source_sha256": "1ccb5072e900c1b14f331aea4f9640b66df4033f2f33e612161c88eac08fdf25",
+                "method": "closed-static-expression-case",
+                "status": "verified",
+                "expected": "-4",
+                "actual": "-4",
+                "uncertainty": "No decorators, calls, mutation, loops, overloads or runtime/type/name-binding certification. All numeric literals and arithmetic intermediates are restricted to signed 8-bit bounds; native string escapes, rune/character literals and mixed-type comparisons are excluded."
+              }
+            ],
+            "issues": [],
+            "unverified_prose": true,
+            "scope": "Explicit closed call/result statements and refutable sign guarantees only; remaining prose requires independent source review. Static examples do not certify arbitrary runtime semantics."
+          },
+          "arithmetic_wrong": {
+            "claims": [
+              {
+                "claim": "scale(2, -2) returns 4",
+                "evidence_id": "S1",
+                "path": "sample.rs",
+                "first": 1,
+                "last": 4,
+                "source_sha256": "1ccb5072e900c1b14f331aea4f9640b66df4033f2f33e612161c88eac08fdf25",
+                "method": "closed-static-expression-case",
+                "status": "contradicted",
+                "expected": "-4",
+                "actual": "4",
+                "uncertainty": "No decorators, calls, mutation, loops, overloads or runtime/type/name-binding certification. All numeric literals and arithmetic intermediates are restricted to signed 8-bit bounds; native string escapes, rune/character literals and mixed-type comparisons are excluded."
+              }
+            ],
+            "issues": [
+              "{\"claim\":\"scale(2, -2) returns 4\",\"evidence_id\":\"S1\",\"path\":\"sample.rs\",\"first\":1,\"last\":4,\"source_sha256\":\"1ccb5072e900c1b14f331aea4f9640b66df4033f2f33e612161c88eac08fdf25\",\"method\":\"closed-static-expression-case\",\"status\":\"contradicted\",\"expected\":\"-4\",\"actual\":\"4\",\"uncertainty\":\"No decorators, calls, mutation, loops, overloads or runtime/type/name-binding certification. All numeric literals and arithmetic intermediates are restricted to signed 8-bit bounds; native string escapes, rune/character literals and mixed-type comparisons are excluded.\"}"
+            ],
+            "unverified_prose": true,
+            "scope": "Explicit closed call/result statements and refutable sign guarantees only; remaining prose requires independent source review. Static examples do not certify arbitrary runtime semantics."
+          },
+          "literal_correct": {
+            "claims": [
+              {
+                "claim": "label(0) returns \"empty\"",
+                "evidence_id": "S2",
+                "path": "sample.rs",
+                "first": 5,
+                "last": 8,
+                "source_sha256": "cc0d2deb7ab494c0437bcba9aa13784ea732d7a5ee310ed30ac6670d51e84f19",
+                "method": "closed-static-expression-case",
+                "status": "verified",
+                "expected": "\"empty\"",
+                "actual": "\"empty\"",
+                "uncertainty": "No decorators, calls, mutation, loops, overloads or runtime/type/name-binding certification. All numeric literals and arithmetic intermediates are restricted to signed 8-bit bounds; native string escapes, rune/character literals and mixed-type comparisons are excluded."
+              }
+            ],
+            "issues": [],
+            "unverified_prose": true,
+            "scope": "Explicit closed call/result statements and refutable sign guarantees only; remaining prose requires independent source review. Static examples do not certify arbitrary runtime semantics."
+          },
+          "literal_wrong": {
+            "claims": [
+              {
+                "claim": "label(0) returns \"\"",
+                "evidence_id": "S2",
+                "path": "sample.rs",
+                "first": 5,
+                "last": 8,
+                "source_sha256": "cc0d2deb7ab494c0437bcba9aa13784ea732d7a5ee310ed30ac6670d51e84f19",
+                "method": "closed-static-expression-case",
+                "status": "contradicted",
+                "expected": "\"empty\"",
+                "actual": "\"\"",
+                "uncertainty": "No decorators, calls, mutation, loops, overloads or runtime/type/name-binding certification. All numeric literals and arithmetic intermediates are restricted to signed 8-bit bounds; native string escapes, rune/character literals and mixed-type comparisons are excluded."
+              }
+            ],
+            "issues": [
+              "{\"claim\":\"label(0) returns \\\"\\\"\",\"evidence_id\":\"S2\",\"path\":\"sample.rs\",\"first\":5,\"last\":8,\"source_sha256\":\"cc0d2deb7ab494c0437bcba9aa13784ea732d7a5ee310ed30ac6670d51e84f19\",\"method\":\"closed-static-expression-case\",\"status\":\"contradicted\",\"expected\":\"\\\"empty\\\"\",\"actual\":\"\\\"\\\"\",\"uncertainty\":\"No decorators, calls, mutation, loops, overloads or runtime/type/name-binding certification. All numeric literals and arithmetic intermediates are restricted to signed 8-bit bounds; native string escapes, rune/character literals and mixed-type comparisons are excluded.\"}"
+            ],
+            "unverified_prose": true,
+            "scope": "Explicit closed call/result statements and refutable sign guarantees only; remaining prose requires independent source review. Static examples do not certify arbitrary runtime semantics."
+          },
+          "false_sign_guarantee": {
+            "claims": [
+              {
+                "claim": "The function `scale` always returns a non-negative result.",
+                "evidence_id": "S1",
+                "method": "closed-static-counterexample",
+                "status": "contradicted",
+                "counterexample": {
+                  "inputs": {
+                    "value": 2,
+                    "factor": -2
+                  },
+                  "returns": -4
+                },
+                "source_sha256": "1ccb5072e900c1b14f331aea4f9640b66df4033f2f33e612161c88eac08fdf25",
+                "uncertainty": "No decorators, calls, mutation, loops, overloads or runtime/type/name-binding certification. All numeric literals and arithmetic intermediates are restricted to signed 8-bit bounds; native string escapes, rune/character literals and mixed-type comparisons are excluded."
+              }
+            ],
+            "issues": [
+              "{\"claim\":\"The function `scale` always returns a non-negative result.\",\"evidence_id\":\"S1\",\"method\":\"closed-static-counterexample\",\"status\":\"contradicted\",\"counterexample\":{\"inputs\":{\"value\":2,\"factor\":-2},\"returns\":-4},\"source_sha256\":\"1ccb5072e900c1b14f331aea4f9640b66df4033f2f33e612161c88eac08fdf25\",\"uncertainty\":\"No decorators, calls, mutation, loops, overloads or runtime/type/name-binding certification. All numeric literals and arithmetic intermediates are restricted to signed 8-bit bounds; native string escapes, rune/character literals and mixed-type comparisons are excluded.\"}"
+            ],
+            "unverified_prose": true,
+            "scope": "Explicit closed call/result statements and refutable sign guarantees only; remaining prose requires independent source review. Static examples do not certify arbitrary runtime semantics."
+          }
+        }
+      },
+      "translation_wrappers": {
+        "0": "A fun\u00e7\u00e3o `remaining` recebe `stock`.",
+        "1": "A fun\u00e7\u00e3o `remaining` recebe `stock`.",
+        "2": "A fun\u00e7\u00e3o `remaining` recebe `stock`."
+      },
+      "qualified_guarantee": {
+        "claims": [],
+        "issues": [],
+        "unverified_prose": true,
+        "scope": "Explicit closed call/result statements and refutable sign guarantees only; remaining prose requires independent source review. Static examples do not certify arbitrary runtime semantics."
+      }
+    },
+    "synthetic_journal_integrity": {
+      "scope": "Synthetic journal-integrity controls only; not real model acceptance or interruption recovery evidence",
+      "torn_tail_retains_complete_record": true,
+      "changed_contract_rejected": true,
+      "candidate_hash_mismatch_rejected": true,
+      "rejected_review_not_reused": true
+    },
+    "runtime": "{\"status\": \"verified\", \"action\": \"runtime\", \"model\": \"llama3.2:3b\", \"runtime_digest\": \"a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72\", \"git_embedded_small_blobs\": 6, \"knowledge_files\": 2005}\n"
+  },
+  "model_inference_acceptance_substituted": false
+}

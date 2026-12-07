@@ -1,0 +1,93 @@
+{
+  "status": "PASS",
+  "source": "scripts/audit-envs.py",
+  "source_sha256": "47b006280a881dcea68878830c3b19bcbdfc3f6c1f87a6eaa41afdc68b828581",
+  "line_span": [
+    93,
+    94
+  ],
+  "actual_expression": "(name == '.env' or name.startswith('.env.')) and '.bak' not in name and (not name.endswith('~'))",
+  "checks": [
+    {
+      "input": ".env",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "input": ".env.prod",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "input": ".env.example",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "input": ".env.bak",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "input": ".env.bak.prod",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "input": ".env~",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "input": ".env.prod~",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "input": ".envfoo",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "input": ".env.",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "input": ".env.~prod",
+      "expected": true,
+      "actual": true
+    }
+  ],
+  "wrong_interpretations_rejected": [
+    {
+      "expression": "(name == '.env' or name.startswith('.env.')) and not name.endswith('.bak') and not name.endswith('~')",
+      "contradictions": [
+        ".env.bak.prod"
+      ]
+    },
+    {
+      "expression": "(name == '.env' or name.startswith('.env.')) and '.bak' in name and not name.endswith('~')",
+      "contradictions": [
+        ".env",
+        ".env.prod",
+        ".env.example",
+        ".env.bak",
+        ".env.bak.prod",
+        ".env.",
+        ".env.~prod"
+      ]
+    },
+    {
+      "expression": "name == '.env' and '.bak' not in name and not name.endswith('~')",
+      "contradictions": [
+        ".env.prod",
+        ".env.example",
+        ".env.",
+        ".env.~prod"
+      ]
+    }
+  ],
+  "project_source_executed": false,
+  "generated_document_semantics": "pending actual generation"
+}

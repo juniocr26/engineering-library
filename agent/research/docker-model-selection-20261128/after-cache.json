@@ -1,0 +1,154 @@
+{
+  "at": "2026-11-28T18:37:34.517109+00:00",
+  "capacity": {
+    "command": [
+      "docker",
+      "info",
+      "--format",
+      "{{.MemTotal}} {{.NCPU}} {{.Architecture}}"
+    ],
+    "exit_code": 0,
+    "stdout": "8321515520 10 aarch64\n",
+    "stderr": ""
+  },
+  "stats": {
+    "command": [
+      "docker",
+      "stats",
+      "--no-stream",
+      "--format",
+      "{{.Name}} {{.MemUsage}} {{.CPUPerc}}"
+    ],
+    "exit_code": 0,
+    "stdout": "engineering-library-frontend-1 826.9MiB / 7.75GiB 2.33%\nengineering-library-backend-1 103.1MiB / 7.75GiB 0.02%\nengineering-library-postgres-1 81.66MiB / 7.75GiB 4.05%\nengineering-library-ollama-1 72.59MiB / 7.75GiB 0.00%\n",
+    "stderr": ""
+  },
+  "services": {
+    "command": [
+      "docker",
+      "compose",
+      "ps"
+    ],
+    "exit_code": 0,
+    "stdout": "NAME                             IMAGE                                                                                           COMMAND                  SERVICE    CREATED        STATUS                 PORTS\nengineering-library-backend-1    engineering-library-backend                                                                     \"backend-entrypoint \u2026\"   backend    34 hours ago   Up 9 hours (healthy)   127.0.0.1:3098->3000/tcp\nengineering-library-frontend-1   engineering-library-frontend                                                                    \"frontend-entrypoint\u2026\"   frontend   34 hours ago   Up 9 hours (healthy)   127.0.0.1:3099->3000/tcp\nengineering-library-ollama-1     ollama/ollama:0.40.16@sha256:910d0d8107b538fb0894e63163eb195de0cc7aefcbc666dc62d3b18f71124592   \"/bin/ollama serve\"      ollama     34 hours ago   Up 9 hours (healthy)   11434/tcp\nengineering-library-postgres-1   postgres:18-bookworm                                                                            \"docker-entrypoint.s\u2026\"   postgres   34 hours ago   Up 9 hours (healthy)   127.0.0.1:5499->5432/tcp\n",
+    "stderr": ""
+  },
+  "host_swap": {
+    "command": [
+      "sysctl",
+      "vm.swapusage"
+    ],
+    "exit_code": 0,
+    "stdout": "vm.swapusage: total = 16384.00M  used = 15391.94M  free = 992.06M  (encrypted)\n",
+    "stderr": ""
+  },
+  "host_pressure": {
+    "command": [
+      "memory_pressure",
+      "-Q"
+    ],
+    "exit_code": 0,
+    "stdout": "The system has 17179869184 (1048576 pages with a page size of 16384).\nSystem-wide memory free percentage: 35%\n",
+    "stderr": ""
+  },
+  "frontend_cgroup": {
+    "command": [
+      "docker",
+      "exec",
+      "engineering-library-frontend-1",
+      "sh",
+      "-c",
+      "cat /sys/fs/cgroup/memory.current /sys/fs/cgroup/memory.peak /sys/fs/cgroup/memory.max /sys/fs/cgroup/memory.swap.current /sys/fs/cgroup/memory.events /sys/fs/cgroup/memory.stat"
+    ],
+    "exit_code": 0,
+    "stdout": "867905536\n2646274048\nmax\n107257856\nlow 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nanon 649760768\nfile 191168512\nkernel 17072128\nkernel_stack 753664\npagetables 7286784\nsec_pagetables 0\npercpu 27744\nsock 0\nvmalloc 16384\nshmem 61911040\nzswap 0\nzswapped 0\nfile_mapped 78626816\nfile_dirty 0\nfile_writeback 0\nswapcached 3510272\nanon_thp 234881024\nfile_thp 0\nshmem_thp 0\ninactive_anon 2854912\nactive_anon 717836288\ninactive_file 0\nactive_file 129257472\nunevictable 0\nslab_reclaimable 7633304\nslab_unreclaimable 1224152\nslab 8857456\nworkingset_refault_anon 452503\nworkingset_refault_file 855555\nworkingset_activate_anon 118569\nworkingset_activate_file 79336\nworkingset_restore_anon 67744\nworkingset_restore_file 79105\nworkingset_nodereclaim 0\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgscan 5465971\npgsteal 1709714\npgscan_kswapd 5065548\npgscan_direct 394229\npgscan_khugepaged 6194\npgsteal_kswapd 1656335\npgsteal_direct 50983\npgsteal_khugepaged 2396\npgfault 137314627\npgmajfault 196436\npgrefill 4109082\npgactivate 593611\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 785\nswpout_zero 2118\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 37770\nthp_collapse_alloc 377\nthp_swpout 0\nthp_swpout_fallback 179\n",
+    "stderr": ""
+  },
+  "frontend_limits": {
+    "command": [
+      "docker",
+      "inspect",
+      "engineering-library-frontend-1",
+      "--format",
+      "memory={{.HostConfig.Memory}} swap={{.HostConfig.MemorySwap}} cpus={{.HostConfig.NanoCpus}} restart={{.RestartCount}}"
+    ],
+    "exit_code": 0,
+    "stdout": "memory=0 swap=0 cpus=0 restart=0\n",
+    "stderr": ""
+  },
+  "backend_cgroup": {
+    "command": [
+      "docker",
+      "exec",
+      "engineering-library-backend-1",
+      "sh",
+      "-c",
+      "cat /sys/fs/cgroup/memory.current /sys/fs/cgroup/memory.peak /sys/fs/cgroup/memory.max /sys/fs/cgroup/memory.swap.current /sys/fs/cgroup/memory.events /sys/fs/cgroup/memory.stat"
+    ],
+    "exit_code": 0,
+    "stdout": "116637696\n268005376\nmax\n49979392\nlow 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nanon 67317760\nfile 36360192\nkernel 8790016\nkernel_stack 196608\npagetables 598016\nsec_pagetables 0\npercpu 27168\nsock 0\nvmalloc 16384\nshmem 0\nzswap 0\nzswapped 0\nfile_mapped 8921088\nfile_dirty 0\nfile_writeback 0\nswapcached 3133440\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 57384960\nactive_anon 13000704\ninactive_file 6840320\nactive_file 29515776\nunevictable 0\nslab_reclaimable 6022632\nslab_unreclaimable 1857168\nslab 7879800\nworkingset_refault_anon 106568\nworkingset_refault_file 283006\nworkingset_activate_anon 15327\nworkingset_activate_file 36154\nworkingset_restore_anon 14102\nworkingset_restore_file 33082\nworkingset_nodereclaim 0\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgscan 1228482\npgsteal 454170\npgscan_kswapd 1100571\npgscan_direct 123815\npgscan_khugepaged 4096\npgsteal_kswapd 421019\npgsteal_direct 30633\npgsteal_khugepaged 2518\npgfault 16443726\npgmajfault 82399\npgrefill 576812\npgactivate 377792\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 30\nswpout_zero 42\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 26\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\n",
+    "stderr": ""
+  },
+  "backend_limits": {
+    "command": [
+      "docker",
+      "inspect",
+      "engineering-library-backend-1",
+      "--format",
+      "memory={{.HostConfig.Memory}} swap={{.HostConfig.MemorySwap}} cpus={{.HostConfig.NanoCpus}} restart={{.RestartCount}}"
+    ],
+    "exit_code": 0,
+    "stdout": "memory=0 swap=0 cpus=0 restart=0\n",
+    "stderr": ""
+  },
+  "postgres_cgroup": {
+    "command": [
+      "docker",
+      "exec",
+      "engineering-library-postgres-1",
+      "sh",
+      "-c",
+      "cat /sys/fs/cgroup/memory.current /sys/fs/cgroup/memory.peak /sys/fs/cgroup/memory.max /sys/fs/cgroup/memory.swap.current /sys/fs/cgroup/memory.events /sys/fs/cgroup/memory.stat"
+    ],
+    "exit_code": 0,
+    "stdout": "87441408\n98816000\nmax\n14188544\nlow 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nanon 4145152\nfile 73814016\nkernel 6635520\nkernel_stack 180224\npagetables 1888256\nsec_pagetables 0\npercpu 28704\nsock 0\nvmalloc 16384\nshmem 30576640\nzswap 0\nzswapped 0\nfile_mapped 38944768\nfile_dirty 0\nfile_writeback 0\nswapcached 1875968\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 2228224\nactive_anon 33976320\ninactive_file 0\nactive_file 43233280\nunevictable 0\nslab_reclaimable 3014720\nslab_unreclaimable 1401032\nslab 4415752\nworkingset_refault_anon 20947\nworkingset_refault_file 130863\nworkingset_activate_anon 6916\nworkingset_activate_file 33424\nworkingset_restore_anon 6854\nworkingset_restore_file 31783\nworkingset_nodereclaim 0\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgscan 370512\npgsteal 167320\npgscan_kswapd 317507\npgscan_direct 49118\npgscan_khugepaged 3887\npgsteal_kswapd 149516\npgsteal_direct 15318\npgsteal_khugepaged 2486\npgfault 17220461\npgmajfault 19841\npgrefill 399307\npgactivate 139721\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 1602\nswpout_zero 2180\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 20\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\n",
+    "stderr": ""
+  },
+  "postgres_limits": {
+    "command": [
+      "docker",
+      "inspect",
+      "engineering-library-postgres-1",
+      "--format",
+      "memory={{.HostConfig.Memory}} swap={{.HostConfig.MemorySwap}} cpus={{.HostConfig.NanoCpus}} restart={{.RestartCount}}"
+    ],
+    "exit_code": 0,
+    "stdout": "memory=0 swap=0 cpus=0 restart=0\n",
+    "stderr": ""
+  },
+  "ollama_cgroup": {
+    "command": [
+      "docker",
+      "exec",
+      "engineering-library-ollama-1",
+      "sh",
+      "-c",
+      "cat /sys/fs/cgroup/memory.current /sys/fs/cgroup/memory.peak /sys/fs/cgroup/memory.max /sys/fs/cgroup/memory.swap.current /sys/fs/cgroup/memory.events /sys/fs/cgroup/memory.stat"
+    ],
+    "exit_code": 0,
+    "stdout": "78360576\n6880890880\nmax\n2220032\nlow 0\nhigh 0\nmax 0\noom 0\noom_kill 2\noom_group_kill 0\nanon 19152896\nfile 56098816\nkernel 2277376\nkernel_stack 475136\npagetables 540672\nsec_pagetables 0\npercpu 26976\nsock 0\nvmalloc 16384\nshmem 0\nzswap 0\nzswapped 0\nfile_mapped 13557760\nfile_dirty 0\nfile_writeback 0\nswapcached 176128\nanon_thp 10485760\nfile_thp 0\nshmem_thp 0\ninactive_anon 192512\nactive_anon 19116032\ninactive_file 1183744\nactive_file 54919168\nunevictable 0\nslab_reclaimable 595560\nslab_unreclaimable 557432\nslab 1152992\nworkingset_refault_anon 968\nworkingset_refault_file 363770\nworkingset_activate_anon 113\nworkingset_activate_file 98482\nworkingset_restore_anon 111\nworkingset_restore_file 81191\nworkingset_nodereclaim 0\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgscan 12640116\npgsteal 11650547\npgscan_kswapd 12482557\npgscan_direct 133083\npgscan_khugepaged 24476\npgsteal_kswapd 11573812\npgsteal_direct 53857\npgsteal_khugepaged 22878\npgfault 29651130\npgmajfault 14459\npgrefill 772138\npgactivate 32951\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 227\nswpout_zero 182\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 236390\nthp_collapse_alloc 396\nthp_swpout 0\nthp_swpout_fallback 0\n",
+    "stderr": ""
+  },
+  "ollama_limits": {
+    "command": [
+      "docker",
+      "inspect",
+      "engineering-library-ollama-1",
+      "--format",
+      "memory={{.HostConfig.Memory}} swap={{.HostConfig.MemorySwap}} cpus={{.HostConfig.NanoCpus}} restart={{.RestartCount}}"
+    ],
+    "exit_code": 0,
+    "stdout": "memory=0 swap=0 cpus=0 restart=0\n",
+    "stderr": ""
+  }
+}

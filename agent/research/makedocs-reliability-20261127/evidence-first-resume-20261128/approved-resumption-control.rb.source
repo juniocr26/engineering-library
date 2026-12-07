@@ -1,0 +1,24 @@
+require '/app/backend/lib/documentation/command'
+require 'tmpdir'
+p='/app/backend/storage/makedocs/evaluations/units-evidence-20261128-focused6/parameters/generation-events.ndjson'
+es=File.readlines(p).map { |line| JSON.parse(line) };accepted=es.find { |e| e['event']=='first_generation_accepted_unit' };raise 'no actual approved unit' unless accepted
+key=accepted.fetch('payload').fetch('context_sha256');candidate=accepted.fetch('payload').fetch('candidate')
+reused=es.find { |e| e['event']=='first_generation_unit_reused' };raise 'no resumption reuse' unless reused
+checks={actual_model_approval:true,actual_post_interruption_reuse:true,candidate_hash_valid:Digest::SHA256.hexdigest(JSON.generate(candidate))==accepted['payload']['candidate_sha256']}
+last_approval=es.index(accepted);checks['no_new_parameter_model_requests_after_approval']=es.drop(last_approval+1).none? { |e| e['event']=='model_request' }
+Dir.mktmpdir('real-approved-integrity-') do |dir|
+ c=Documentation::Command.new;c.instance_variable_set(:@attempt_directory,dir)
+ [['valid',nil],['tampered_candidate',:candidate],['rejected_review',:review],['stale_context',:context]].each do |name,change|
+  row=Marshal.load(Marshal.dump(accepted))
+  case change
+  when :candidate;row['payload']['candidate']['en']+=' Changed.'
+  when :review;row['payload']['independent_review']['verdict']='rejected'
+  when :context;row['payload']['context_sha256']='changed-source-or-consumer-key'
+  end
+  File.write(dir+'/generation-events.ndjson',JSON.generate(row)+"\n")
+  r=c.first_generation_recovered_unit(key,'first_generation_accepted_unit')
+  checks[name]=name=='valid' ? r==candidate : r.nil?
+ end
+end
+raise checks.inspect unless checks.values.all?
+puts JSON.pretty_generate(scope:'Real approved unit interrupted and resumed; integrity mutations are isolated controls on a copy of its record, not a complete-book recovery test',context_sha256:key,checks:checks,reused_event:reused)

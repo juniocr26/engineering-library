@@ -1,0 +1,19 @@
+import subprocess, json, datetime
+from pathlib import Path
+p = Path('agent/research/docker-model-selection-20261128/resume-04')
+def run(command):
+    r = subprocess.run(command, capture_output=True, text=True, timeout=45)
+    return {'command': command, 'exit_code': r.returncode, 'stdout': r.stdout, 'stderr': r.stderr}
+ps = run(['docker', 'compose', 'ps', '--format', 'json'])
+services = [{key: row.get(key) for key in ['Service', 'State', 'Health', 'ID', 'Status']} for line in ps['stdout'].splitlines() if line.strip() for row in [json.loads(line)]]
+info = run(['docker', 'info', '--format', '{{json .MemTotal}} {{json .NCPU}} {{json .Architecture}}'])
+ruby = "require '/app/backend/lib/documentation/command'; c=Documentation::Command.new(ENV.to_h); identity=c.verify_model_identity({model:c.instance_variable_get(:@model)}); puts JSON.generate(identity:identity,version:Documentation::Command::VERSION,model_override:ENV['DOCS_MODEL'],thread_override:ENV['DOCS_MODEL_THREADS'],runtime_profile:c.model_recovery_lock['runtime'].slice('context_tokens','inference_options','thinking'),tags:JSON.parse(Net::HTTP.get(URI('http://ollama:11434/api/tags'))),ps:JSON.parse(Net::HTTP.get(URI('http://ollama:11434/api/ps'))))"
+identity = run(['docker', 'compose', 'exec', '-T', 'backend', 'bundle', 'exec', 'ruby', '-e', ruby])
+parsed = json.loads(identity['stdout']) if identity['exit_code'] == 0 else None
+health = [run(['curl', '-s', '-o', '/dev/null', '-w', '%{http_code}', '--max-time', '20', 'http://127.0.0.1:' + str(port) + '/']) for port in [3098, 3099]]
+stats = run(['docker', 'stats', '--no-stream', '--format', '{{.Name}} {{.MemUsage}} {{.CPUPerc}}'])
+memory = run(['docker', 'compose', 'exec', '-T', 'ollama', 'sh', '-c', 'cat /sys/fs/cgroup/memory.current /sys/fs/cgroup/memory.events; head -n 5 /proc/meminfo; cat /sys/fs/cgroup/memory.stat'])
+host = run(['sysctl', 'vm.swapusage', 'kern.memorystatus_vm_pressure_level'])
+result = {'recorded_at': datetime.datetime.now(datetime.timezone.utc).isoformat(), 'services': services, 'all_four_healthy': len(services) == 4 and all(row['State'] == 'running' and row['Health'] == 'healthy' for row in services), 'docker_capacity': info, 'verified_default': parsed, 'identity_command': identity['command'], 'identity_exit_code': identity['exit_code'], 'identity_stderr': identity['stderr'], 'http': health, 'stats': stats, 'memory': memory, 'host': host, 'inference_executed': False, 'model_or_service_deletion': False}
+(p / 'final-runtime.json').write_text(json.dumps(result, indent=2) + '\n')
+print(json.dumps({'all_four_healthy': result['all_four_healthy'], 'capacity': info['stdout'].strip(), 'default': parsed['identity'] if parsed else None, 'version': parsed['version'] if parsed else None, 'override': parsed['model_override'] if parsed else None, 'loaded_models': parsed['ps'] if parsed else None, 'http': [row['stdout'] for row in health], 'stats': stats['stdout'], 'host': host['stdout']}, indent=2))

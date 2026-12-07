@@ -1,0 +1,31 @@
+import json, hashlib, re, subprocess, os, datetime, sys
+from pathlib import Path
+p = Path('agent/research/docker-model-selection-20261128/resume-04')
+before = Path('backend/storage/makedocs/campaign-preservation/docker-model-selection-20261129-resume03/database-before.sql')
+after = before.with_name(sys.argv[1] if len(sys.argv) > 1 else 'database-after-resume04.sql')
+with after.open('xb') as output:
+    os.chmod(after, 0o600)
+    subprocess.run(['docker', 'compose', 'exec', '-T', 'postgres', 'sh', '-c', 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"'], stdout=output, check=True)
+def normalized(path):
+    return b'\n'.join(line for line in path.read_bytes().splitlines() if not line.startswith((b'\\restrict ', b'\\unrestrict ')))
+def counts(path):
+    result = {}; table = None
+    for line in path.read_text().splitlines():
+        match = re.match(r'^COPY public\.(bookmarks|highlights|notes|catalog_projects)\b', line)
+        if match:
+            table = match[1]; result[table] = 0
+        elif table:
+            if line == '\\.': table = None
+            else: result[table] += 1
+    return result
+prior = json.loads((p.parent / 'resume-02/data-integrity-final.json').read_text())
+protected = {}
+for name, row in prior['protected_files'].items():
+    current = hashlib.sha256(Path(name).read_bytes()).hexdigest()
+    protected[name] = {'before_sha256': row['after_sha256'], 'after_sha256': current, 'unchanged': current == row['after_sha256']}
+ignored = subprocess.run(['git', 'check-ignore', str(before), str(after)], capture_output=True, text=True)
+result = {'recorded_at': datetime.datetime.now(datetime.timezone.utc).isoformat(), 'database_normalized_dump_equal': normalized(before) == normalized(after), 'normalization': 'only randomized PostgreSQL18 restrict/unrestrict nonce lines', 'before_normalized_sha256': hashlib.sha256(normalized(before)).hexdigest(), 'after_normalized_sha256': hashlib.sha256(normalized(after)).hexdigest(), 'row_counts_before': counts(before), 'row_counts_after': counts(after), 'protected_files': protected, 'private_sql_ignored': ignored.returncode == 0 and len(ignored.stdout.splitlines()) == 2, 'sql_published': False}
+ledger = json.loads((p.parent / 'resume-02/focused6-preservation-observation.json').read_text())
+result['prior_evaluation_preservation_ledger_keys'] = list(ledger)
+(p / 'data-integrity-final.json').write_text(json.dumps(result, indent=2) + '\n')
+print(json.dumps(result, indent=2))

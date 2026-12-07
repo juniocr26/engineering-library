@@ -1,0 +1,24 @@
+require '/app/backend/lib/documentation/command'
+files={'sample.py'=>"def scale(value, factor):\n    if value < 0:\n        return 0\n    return value * factor\n"}
+out,err,st=Open3.capture3('python3','/app/backend/lib/documentation/project_structure.py',stdin_data:JSON.generate(files));raise err unless st.success?
+checks={}
+build=lambda do
+ c=Documentation::Command.new;c.instance_variable_set(:@project_structure,JSON.parse(out));c
+end
+candidate={'en'=>'`scale` takes two parameters. `scale(2, 2)` returns `4`.','pt_br'=>'`scale` recebe dois parâmetros. `scale(2, 2)` retorna `4`.'}.transform_values { |t| t+"\n\n[sample.py:1-4]" }
+rows=[['EN_P1','en'],['PT_BR_P2','pt_br']].map { |id,_| {'claim_id'=>id,'source_anchor_id'=>'S1_L1','judgment'=>'supported','documentation_fact'=>'`scale(2, 2)` returns `4`.','source_fact'=>'`scale(2, 2)` returns `4`.','reason'=>'The closed source expressions support this result.'} }
+[['identical_comparison','contradicted',nil],['false_source','supported','`scale(2, 2)` returns `5`.'],['inconclusive','unresolved',nil],['supported','supported',nil]].each do |name,judgment,fact|
+ c=build.call;cards=c.first_generation_cards(files);calls=0;r=Marshal.load(Marshal.dump(rows));r[0]['judgment']=judgment;r[0]['source_fact']=fact if fact
+ c.define_singleton_method(:call_model) { |_| calls+=1;{'result'=>{'assessments'=>r.to_h { |item| [item.fetch('claim_id'),item.reject { |key,_| key=='claim_id' }] }}} }
+ begin
+  result=c.first_generation_review(candidate,cards)
+  checks[name]= name=='supported' ? result['verdict']=='accepted' : name=='inconclusive' && result['verdict']=='rejected'
+ rescue Documentation::FirstGeneration::ReviewEvidenceConflict
+  checks[name]=%w[identical_comparison false_source].include?(name) && calls==2
+ end
+end
+c=build.call;c.define_singleton_method(:call_model) { |_| raise 'Deterministic contradiction must reject before inference' }
+false_pt=candidate.merge('pt_br'=>"`scale` recebe três parâmetros.\n\n[sample.py:1-4]")
+checks['false_translation_rejected_before_model']=c.first_generation_review(false_pt,c.first_generation_cards(files))['verdict']=='rejected'
+raise checks.inspect unless checks.values.all?
+puts JSON.pretty_generate(scope:'Isolated deterministic assessment-contract controls; not real inference acceptance',checks:checks)

@@ -1,0 +1,1633 @@
+{
+  "scope": "Derived exact-text contract control using archived candidate and edited reviewer reason; not raw archived review or real inference acceptance",
+  "blocked_invalid_review": true,
+  "review_calls": 2,
+  "candidate_rewritten": false,
+  "audits": [
+    {
+      "event": "first_generation_review",
+      "payload": {
+        "attempt": 1,
+        "valid_contract": false,
+        "contract_problems": [
+          "EN_P1: the alleged missing passage is present verbatim; review actual source differences instead."
+        ],
+        "claim_paragraphs": {
+          "EN_P1": {
+            "language": "en",
+            "text": "The main component in main.go is responsible for orchestrating the probe process, accepting input from the user, and delegating tasks to worker groups for concurrent execution. It receives input from the user through stdin, parses flags for concurrency, probes, and timeout, and then creates an HTTP client to send requests to listening domains. The main component outputs the results to the user through a channel, waiting for all worker groups to complete before exiting.",
+            "evidence_ids": [
+              "S2",
+              "S3",
+              "S4",
+              "S5"
+            ]
+          },
+          "PT_BR_P2": {
+            "language": "pt_br",
+            "text": "O principal componente do arquivo main.go é responsável por coordenar o processo de procura, aceitar entrada do usuário e delegar tarefas para grupos de trabalhadores para execução concorrente. Ele recebe entrada do usuário através de stdin, pega flags de concorrência, procura e tempo de espera, e então cria um cliente HTTP para enviar solicitações para domínios ouvintes. O principal componente sai os resultados para o usuário através de um canal, esperando até que todos os grupos de trabalhadores terminem antes de sair.",
+            "evidence_ids": [
+              "S2",
+              "S3",
+              "S4",
+              "S5"
+            ]
+          }
+        },
+        "source_anchors": {
+          "S1_L1": {
+            "evidence_id": "S1",
+            "line": 1,
+            "text": "package main"
+          },
+          "S1_L3": {
+            "evidence_id": "S1",
+            "line": 3,
+            "text": "import ("
+          },
+          "S1_L5": {
+            "evidence_id": "S1",
+            "line": 5,
+            "text": "\"crypto/tls\""
+          },
+          "S1_L9": {
+            "evidence_id": "S1",
+            "line": 9,
+            "text": "\"io/ioutil\""
+          },
+          "S1_L11": {
+            "evidence_id": "S1",
+            "line": 11,
+            "text": "\"net/http\""
+          },
+          "S1_L13": {
+            "evidence_id": "S1",
+            "line": 13,
+            "text": "\"strings\""
+          },
+          "S1_L18": {
+            "evidence_id": "S1",
+            "line": 18,
+            "text": "type probeArgs []string"
+          },
+          "S1_L20": {
+            "evidence_id": "S1",
+            "line": 20,
+            "text": "func (p *probeArgs) Set(val string) error {"
+          },
+          "S1_L21": {
+            "evidence_id": "S1",
+            "line": 21,
+            "text": "*p = append(*p, val)"
+          },
+          "S1_L22": {
+            "evidence_id": "S1",
+            "line": 22,
+            "text": "return nil"
+          },
+          "S1_L25": {
+            "evidence_id": "S1",
+            "line": 25,
+            "text": "func (p probeArgs) String() string {"
+          },
+          "S1_L26": {
+            "evidence_id": "S1",
+            "line": 26,
+            "text": "return strings.Join(p, \",\")"
+          },
+          "S2_L29": {
+            "evidence_id": "S2",
+            "line": 29,
+            "text": "func main() {"
+          },
+          "S2_L31": {
+            "evidence_id": "S2",
+            "line": 31,
+            "text": "// concurrency flag"
+          },
+          "S2_L32": {
+            "evidence_id": "S2",
+            "line": 32,
+            "text": "var concurrency int"
+          },
+          "S2_L33": {
+            "evidence_id": "S2",
+            "line": 33,
+            "text": "flag.IntVar(&concurrency, \"c\", 20, \"set the concurrency level (split equally between HTTPS and HTTP requests)\")"
+          },
+          "S2_L35": {
+            "evidence_id": "S2",
+            "line": 35,
+            "text": "// probe flags"
+          },
+          "S2_L36": {
+            "evidence_id": "S2",
+            "line": 36,
+            "text": "var probes probeArgs"
+          },
+          "S2_L37": {
+            "evidence_id": "S2",
+            "line": 37,
+            "text": "flag.Var(&probes, \"p\", \"add additional probe (proto:port)\")"
+          },
+          "S2_L39": {
+            "evidence_id": "S2",
+            "line": 39,
+            "text": "// skip default probes flag"
+          },
+          "S2_L40": {
+            "evidence_id": "S2",
+            "line": 40,
+            "text": "var skipDefault bool"
+          },
+          "S2_L41": {
+            "evidence_id": "S2",
+            "line": 41,
+            "text": "flag.BoolVar(&skipDefault, \"s\", false, \"skip the default probes (http:80 and https:443)\")"
+          },
+          "S2_L43": {
+            "evidence_id": "S2",
+            "line": 43,
+            "text": "// timeout flag"
+          },
+          "S2_L44": {
+            "evidence_id": "S2",
+            "line": 44,
+            "text": "var to int"
+          },
+          "S2_L45": {
+            "evidence_id": "S2",
+            "line": 45,
+            "text": "flag.IntVar(&to, \"t\", 10000, \"timeout (milliseconds)\")"
+          },
+          "S2_L47": {
+            "evidence_id": "S2",
+            "line": 47,
+            "text": "// prefer https"
+          },
+          "S2_L48": {
+            "evidence_id": "S2",
+            "line": 48,
+            "text": "var preferHTTPS bool"
+          },
+          "S2_L49": {
+            "evidence_id": "S2",
+            "line": 49,
+            "text": "flag.BoolVar(&preferHTTPS, \"prefer-https\", false, \"only try plain HTTP if HTTPS fails\")"
+          },
+          "S2_L51": {
+            "evidence_id": "S2",
+            "line": 51,
+            "text": "// HTTP method to use"
+          },
+          "S2_L52": {
+            "evidence_id": "S2",
+            "line": 52,
+            "text": "var method string"
+          },
+          "S2_L53": {
+            "evidence_id": "S2",
+            "line": 53,
+            "text": "flag.StringVar(&method, \"method\", \"GET\", \"HTTP method to use\")"
+          },
+          "S2_L55": {
+            "evidence_id": "S2",
+            "line": 55,
+            "text": "flag.Parse()"
+          },
+          "S2_L57": {
+            "evidence_id": "S2",
+            "line": 57,
+            "text": "// make an actual time.Duration out of the timeout"
+          },
+          "S2_L58": {
+            "evidence_id": "S2",
+            "line": 58,
+            "text": "timeout := time.Duration(to * 1000000)"
+          },
+          "S2_L60": {
+            "evidence_id": "S2",
+            "line": 60,
+            "text": "var tr = &http.Transport{"
+          },
+          "S2_L61": {
+            "evidence_id": "S2",
+            "line": 61,
+            "text": "MaxIdleConns:      30,"
+          },
+          "S2_L62": {
+            "evidence_id": "S2",
+            "line": 62,
+            "text": "IdleConnTimeout:   time.Second,"
+          },
+          "S2_L63": {
+            "evidence_id": "S2",
+            "line": 63,
+            "text": "DisableKeepAlives: true,"
+          },
+          "S2_L64": {
+            "evidence_id": "S2",
+            "line": 64,
+            "text": "TLSClientConfig:   &tls.Config{InsecureSkipVerify: true},"
+          },
+          "S2_L65": {
+            "evidence_id": "S2",
+            "line": 65,
+            "text": "DialContext: (&net.Dialer{"
+          },
+          "S2_L66": {
+            "evidence_id": "S2",
+            "line": 66,
+            "text": "Timeout:   timeout,"
+          },
+          "S2_L67": {
+            "evidence_id": "S2",
+            "line": 67,
+            "text": "KeepAlive: time.Second,"
+          },
+          "S2_L68": {
+            "evidence_id": "S2",
+            "line": 68,
+            "text": "}).DialContext,"
+          },
+          "S2_L71": {
+            "evidence_id": "S2",
+            "line": 71,
+            "text": "re := func(req *http.Request, via []*http.Request) error {"
+          },
+          "S2_L72": {
+            "evidence_id": "S2",
+            "line": 72,
+            "text": "return http.ErrUseLastResponse"
+          },
+          "S2_L75": {
+            "evidence_id": "S2",
+            "line": 75,
+            "text": "client := &http.Client{"
+          },
+          "S2_L76": {
+            "evidence_id": "S2",
+            "line": 76,
+            "text": "Transport:     tr,"
+          },
+          "S2_L77": {
+            "evidence_id": "S2",
+            "line": 77,
+            "text": "CheckRedirect: re,"
+          },
+          "S2_L78": {
+            "evidence_id": "S2",
+            "line": 78,
+            "text": "Timeout:       timeout,"
+          },
+          "S2_L81": {
+            "evidence_id": "S2",
+            "line": 81,
+            "text": "// domain/port pairs are initially sent on the httpsURLs channel."
+          },
+          "S2_L82": {
+            "evidence_id": "S2",
+            "line": 82,
+            "text": "// If they are listening and the --prefer-https flag is set then"
+          },
+          "S2_L83": {
+            "evidence_id": "S2",
+            "line": 83,
+            "text": "// no HTTP check is performed; otherwise they're put onto the httpURLs"
+          },
+          "S2_L84": {
+            "evidence_id": "S2",
+            "line": 84,
+            "text": "// channel for an HTTP check."
+          },
+          "S2_L85": {
+            "evidence_id": "S2",
+            "line": 85,
+            "text": "httpsURLs := make(chan string)"
+          },
+          "S2_L86": {
+            "evidence_id": "S2",
+            "line": 86,
+            "text": "httpURLs := make(chan string)"
+          },
+          "S2_L87": {
+            "evidence_id": "S2",
+            "line": 87,
+            "text": "output := make(chan string)"
+          },
+          "S3_L89": {
+            "evidence_id": "S3",
+            "line": 89,
+            "text": "// HTTPS workers"
+          },
+          "S3_L90": {
+            "evidence_id": "S3",
+            "line": 90,
+            "text": "var httpsWG sync.WaitGroup"
+          },
+          "S3_L91": {
+            "evidence_id": "S3",
+            "line": 91,
+            "text": "for i := 0; i < concurrency/2; i++ {"
+          },
+          "S3_L92": {
+            "evidence_id": "S3",
+            "line": 92,
+            "text": "httpsWG.Add(1)"
+          },
+          "S3_L94": {
+            "evidence_id": "S3",
+            "line": 94,
+            "text": "go func() {"
+          },
+          "S3_L95": {
+            "evidence_id": "S3",
+            "line": 95,
+            "text": "for url := range httpsURLs {"
+          },
+          "S3_L97": {
+            "evidence_id": "S3",
+            "line": 97,
+            "text": "// always try HTTPS first"
+          },
+          "S3_L98": {
+            "evidence_id": "S3",
+            "line": 98,
+            "text": "withProto := \"https://\" + url"
+          },
+          "S3_L99": {
+            "evidence_id": "S3",
+            "line": 99,
+            "text": "if isListening(client, withProto, method) {"
+          },
+          "S3_L100": {
+            "evidence_id": "S3",
+            "line": 100,
+            "text": "output <- withProto"
+          },
+          "S3_L102": {
+            "evidence_id": "S3",
+            "line": 102,
+            "text": "// skip trying HTTP if --prefer-https is set"
+          },
+          "S3_L103": {
+            "evidence_id": "S3",
+            "line": 103,
+            "text": "if preferHTTPS {"
+          },
+          "S3_L104": {
+            "evidence_id": "S3",
+            "line": 104,
+            "text": "continue"
+          },
+          "S3_L108": {
+            "evidence_id": "S3",
+            "line": 108,
+            "text": "httpURLs <- url"
+          },
+          "S3_L111": {
+            "evidence_id": "S3",
+            "line": 111,
+            "text": "httpsWG.Done()"
+          },
+          "S3_L115": {
+            "evidence_id": "S3",
+            "line": 115,
+            "text": "// HTTP workers"
+          },
+          "S3_L116": {
+            "evidence_id": "S3",
+            "line": 116,
+            "text": "var httpWG sync.WaitGroup"
+          },
+          "S3_L117": {
+            "evidence_id": "S3",
+            "line": 117,
+            "text": "for i := 0; i < concurrency/2; i++ {"
+          },
+          "S3_L118": {
+            "evidence_id": "S3",
+            "line": 118,
+            "text": "httpWG.Add(1)"
+          },
+          "S3_L120": {
+            "evidence_id": "S3",
+            "line": 120,
+            "text": "go func() {"
+          },
+          "S3_L121": {
+            "evidence_id": "S3",
+            "line": 121,
+            "text": "for url := range httpURLs {"
+          },
+          "S3_L122": {
+            "evidence_id": "S3",
+            "line": 122,
+            "text": "withProto := \"http://\" + url"
+          },
+          "S3_L123": {
+            "evidence_id": "S3",
+            "line": 123,
+            "text": "if isListening(client, withProto, method) {"
+          },
+          "S3_L124": {
+            "evidence_id": "S3",
+            "line": 124,
+            "text": "output <- withProto"
+          },
+          "S3_L125": {
+            "evidence_id": "S3",
+            "line": 125,
+            "text": "continue"
+          },
+          "S3_L129": {
+            "evidence_id": "S3",
+            "line": 129,
+            "text": "httpWG.Done()"
+          },
+          "S3_L133": {
+            "evidence_id": "S3",
+            "line": 133,
+            "text": "// Close the httpURLs channel when the HTTPS workers are done"
+          },
+          "S3_L134": {
+            "evidence_id": "S3",
+            "line": 134,
+            "text": "go func() {"
+          },
+          "S3_L135": {
+            "evidence_id": "S3",
+            "line": 135,
+            "text": "httpsWG.Wait()"
+          },
+          "S3_L136": {
+            "evidence_id": "S3",
+            "line": 136,
+            "text": "close(httpURLs)"
+          },
+          "S3_L139": {
+            "evidence_id": "S3",
+            "line": 139,
+            "text": "// Output worker"
+          },
+          "S3_L140": {
+            "evidence_id": "S3",
+            "line": 140,
+            "text": "var outputWG sync.WaitGroup"
+          },
+          "S3_L141": {
+            "evidence_id": "S3",
+            "line": 141,
+            "text": "outputWG.Add(1)"
+          },
+          "S3_L142": {
+            "evidence_id": "S3",
+            "line": 142,
+            "text": "go func() {"
+          },
+          "S3_L143": {
+            "evidence_id": "S3",
+            "line": 143,
+            "text": "for o := range output {"
+          },
+          "S3_L144": {
+            "evidence_id": "S3",
+            "line": 144,
+            "text": "fmt.Println(o)"
+          },
+          "S3_L146": {
+            "evidence_id": "S3",
+            "line": 146,
+            "text": "outputWG.Done()"
+          },
+          "S4_L149": {
+            "evidence_id": "S4",
+            "line": 149,
+            "text": "// Close the output channel when the HTTP workers are done"
+          },
+          "S4_L150": {
+            "evidence_id": "S4",
+            "line": 150,
+            "text": "go func() {"
+          },
+          "S4_L151": {
+            "evidence_id": "S4",
+            "line": 151,
+            "text": "httpWG.Wait()"
+          },
+          "S4_L152": {
+            "evidence_id": "S4",
+            "line": 152,
+            "text": "close(output)"
+          },
+          "S4_L155": {
+            "evidence_id": "S4",
+            "line": 155,
+            "text": "// accept domains on stdin"
+          },
+          "S4_L156": {
+            "evidence_id": "S4",
+            "line": 156,
+            "text": "sc := bufio.NewScanner(os.Stdin)"
+          },
+          "S4_L157": {
+            "evidence_id": "S4",
+            "line": 157,
+            "text": "for sc.Scan() {"
+          },
+          "S4_L158": {
+            "evidence_id": "S4",
+            "line": 158,
+            "text": "domain := strings.ToLower(sc.Text())"
+          },
+          "S4_L160": {
+            "evidence_id": "S4",
+            "line": 160,
+            "text": "// submit standard port checks"
+          },
+          "S4_L161": {
+            "evidence_id": "S4",
+            "line": 161,
+            "text": "if !skipDefault {"
+          },
+          "S4_L162": {
+            "evidence_id": "S4",
+            "line": 162,
+            "text": "httpsURLs <- domain"
+          },
+          "S4_L165": {
+            "evidence_id": "S4",
+            "line": 165,
+            "text": "// Adding port templates"
+          },
+          "S4_L166": {
+            "evidence_id": "S4",
+            "line": 166,
+            "text": "xlarge := []string{\"81\", \"300\", \"591\", \"593\", \"832\", \"981\", \"1010\", \"1311\", \"2082\", \"2087\", \"2095\", \"2096\", \"2480\", \"3000\", \"3128\", \"3333\", \"4243\", \"4567\", \"4711\", \"4712\", \"4993\", \"5000\", \"5104\", \"5108\", \"5800\", \"6543\", \"7000\", \"7396\", \"7474\", \"8000\", \"8001\", \"8008\", \"8014\", \"8042\", \"8069\", \"8080\", \"8081\", \"8088\", \"8090\", \"8091\", \"8118\", \"8123\", \"8172\", \"8222\", \"8243\", \"8280\", \"8281\", \"8333\", \"8443\", \"8500\", \"8834\", \"8880\", \"8888\", \"8983\", \"9000\", \"9043\", \"9060\", \"9080\", \"9090\", \"9091\", \"9200\", \"9443\", \"9800\", \"9981\", \"12443\", \"16080\", \"18091\", \"18092\", \"20720\", \"28017\"}"
+          },
+          "S4_L167": {
+            "evidence_id": "S4",
+            "line": 167,
+            "text": "large := []string{\"81\", \"591\", \"2082\", \"2087\", \"2095\", \"2096\", \"3000\", \"8000\", \"8001\", \"8008\", \"8080\", \"8083\", \"8443\", \"8834\", \"8888\"}"
+          },
+          "S4_L169": {
+            "evidence_id": "S4",
+            "line": 169,
+            "text": "// submit any additional proto:port probes"
+          },
+          "S4_L170": {
+            "evidence_id": "S4",
+            "line": 170,
+            "text": "for _, p := range probes {"
+          },
+          "S4_L171": {
+            "evidence_id": "S4",
+            "line": 171,
+            "text": "switch p {"
+          },
+          "S4_L172": {
+            "evidence_id": "S4",
+            "line": 172,
+            "text": "case \"xlarge\":"
+          },
+          "S4_L173": {
+            "evidence_id": "S4",
+            "line": 173,
+            "text": "for _, port := range xlarge {"
+          },
+          "S4_L174": {
+            "evidence_id": "S4",
+            "line": 174,
+            "text": "httpsURLs <- fmt.Sprintf(\"%s:%s\", domain, port)"
+          },
+          "S4_L176": {
+            "evidence_id": "S4",
+            "line": 176,
+            "text": "case \"large\":"
+          },
+          "S4_L177": {
+            "evidence_id": "S4",
+            "line": 177,
+            "text": "for _, port := range large {"
+          },
+          "S4_L178": {
+            "evidence_id": "S4",
+            "line": 178,
+            "text": "httpsURLs <- fmt.Sprintf(\"%s:%s\", domain, port)"
+          },
+          "S4_L180": {
+            "evidence_id": "S4",
+            "line": 180,
+            "text": "default:"
+          },
+          "S4_L181": {
+            "evidence_id": "S4",
+            "line": 181,
+            "text": "pair := strings.SplitN(p, \":\", 2)"
+          },
+          "S4_L182": {
+            "evidence_id": "S4",
+            "line": 182,
+            "text": "if len(pair) != 2 {"
+          },
+          "S4_L183": {
+            "evidence_id": "S4",
+            "line": 183,
+            "text": "continue"
+          },
+          "S4_L186": {
+            "evidence_id": "S4",
+            "line": 186,
+            "text": "// This is a little bit funny as \"https\" will imply an"
+          },
+          "S4_L187": {
+            "evidence_id": "S4",
+            "line": 187,
+            "text": "// http check as well unless the --prefer-https flag is"
+          },
+          "S4_L188": {
+            "evidence_id": "S4",
+            "line": 188,
+            "text": "// set. On balance I don't think that's *such* a bad thing"
+          },
+          "S4_L189": {
+            "evidence_id": "S4",
+            "line": 189,
+            "text": "// but it is maybe a little unexpected."
+          },
+          "S4_L190": {
+            "evidence_id": "S4",
+            "line": 190,
+            "text": "if strings.ToLower(pair[0]) == \"https\" {"
+          },
+          "S4_L191": {
+            "evidence_id": "S4",
+            "line": 191,
+            "text": "httpsURLs <- fmt.Sprintf(\"%s:%s\", domain, pair[1])"
+          },
+          "S4_L192": {
+            "evidence_id": "S4",
+            "line": 192,
+            "text": "} else {"
+          },
+          "S4_L193": {
+            "evidence_id": "S4",
+            "line": 193,
+            "text": "httpURLs <- fmt.Sprintf(\"%s:%s\", domain, pair[1])"
+          },
+          "S4_L199": {
+            "evidence_id": "S4",
+            "line": 199,
+            "text": "// once we've sent all the URLs off we can close the"
+          },
+          "S4_L200": {
+            "evidence_id": "S4",
+            "line": 200,
+            "text": "// input/httpsURLs channel. The workers will finish what they're"
+          },
+          "S4_L201": {
+            "evidence_id": "S4",
+            "line": 201,
+            "text": "// doing and then call 'Done' on the WaitGroup"
+          },
+          "S4_L202": {
+            "evidence_id": "S4",
+            "line": 202,
+            "text": "close(httpsURLs)"
+          },
+          "S4_L204": {
+            "evidence_id": "S4",
+            "line": 204,
+            "text": "// check there were no errors reading stdin (unlikely)"
+          },
+          "S4_L205": {
+            "evidence_id": "S4",
+            "line": 205,
+            "text": "if err := sc.Err(); err != nil {"
+          },
+          "S4_L206": {
+            "evidence_id": "S4",
+            "line": 206,
+            "text": "fmt.Fprintf(os.Stderr, \"failed to read input: %s\\n\", err)"
+          },
+          "S5_L209": {
+            "evidence_id": "S5",
+            "line": 209,
+            "text": "// Wait until the output waitgroup is done"
+          },
+          "S5_L210": {
+            "evidence_id": "S5",
+            "line": 210,
+            "text": "outputWG.Wait()"
+          },
+          "S6_L213": {
+            "evidence_id": "S6",
+            "line": 213,
+            "text": "func isListening(client *http.Client, url, method string) bool {"
+          },
+          "S6_L215": {
+            "evidence_id": "S6",
+            "line": 215,
+            "text": "req, err := http.NewRequest(method, url, nil)"
+          },
+          "S6_L216": {
+            "evidence_id": "S6",
+            "line": 216,
+            "text": "if err != nil {"
+          },
+          "S6_L217": {
+            "evidence_id": "S6",
+            "line": 217,
+            "text": "return false"
+          },
+          "S6_L220": {
+            "evidence_id": "S6",
+            "line": 220,
+            "text": "req.Header.Add(\"Connection\", \"close\")"
+          },
+          "S6_L221": {
+            "evidence_id": "S6",
+            "line": 221,
+            "text": "req.Close = true"
+          },
+          "S6_L223": {
+            "evidence_id": "S6",
+            "line": 223,
+            "text": "resp, err := client.Do(req)"
+          },
+          "S6_L224": {
+            "evidence_id": "S6",
+            "line": 224,
+            "text": "if resp != nil {"
+          },
+          "S6_L225": {
+            "evidence_id": "S6",
+            "line": 225,
+            "text": "io.Copy(ioutil.Discard, resp.Body)"
+          },
+          "S6_L226": {
+            "evidence_id": "S6",
+            "line": 226,
+            "text": "resp.Body.Close()"
+          },
+          "S6_L229": {
+            "evidence_id": "S6",
+            "line": 229,
+            "text": "if err != nil {"
+          },
+          "S6_L230": {
+            "evidence_id": "S6",
+            "line": 230,
+            "text": "return false"
+          },
+          "S6_L233": {
+            "evidence_id": "S6",
+            "line": 233,
+            "text": "return true"
+          },
+          "S7_L1": {
+            "evidence_id": "S7",
+            "line": 1,
+            "text": "module github.com/tomnomnom/httprobe"
+          }
+        },
+        "result": {
+          "defects": [
+            {
+              "claim_id": "EN_P1",
+              "source_anchor_id": "S2_L29",
+              "reason": "The main component in main.go is responsible for orchestrating the probe process, but the text does not explicitly state this."
+            }
+          ],
+          "source_anchor_id": "S2_L29",
+          "verdict": "rejected"
+        }
+      }
+    },
+    {
+      "event": "first_generation_review",
+      "payload": {
+        "attempt": 2,
+        "valid_contract": false,
+        "contract_problems": [
+          "EN_P1: the alleged missing passage is present verbatim; review actual source differences instead."
+        ],
+        "claim_paragraphs": {
+          "EN_P1": {
+            "language": "en",
+            "text": "The main component in main.go is responsible for orchestrating the probe process, accepting input from the user, and delegating tasks to worker groups for concurrent execution. It receives input from the user through stdin, parses flags for concurrency, probes, and timeout, and then creates an HTTP client to send requests to listening domains. The main component outputs the results to the user through a channel, waiting for all worker groups to complete before exiting.",
+            "evidence_ids": [
+              "S2",
+              "S3",
+              "S4",
+              "S5"
+            ]
+          },
+          "PT_BR_P2": {
+            "language": "pt_br",
+            "text": "O principal componente do arquivo main.go é responsável por coordenar o processo de procura, aceitar entrada do usuário e delegar tarefas para grupos de trabalhadores para execução concorrente. Ele recebe entrada do usuário através de stdin, pega flags de concorrência, procura e tempo de espera, e então cria um cliente HTTP para enviar solicitações para domínios ouvintes. O principal componente sai os resultados para o usuário através de um canal, esperando até que todos os grupos de trabalhadores terminem antes de sair.",
+            "evidence_ids": [
+              "S2",
+              "S3",
+              "S4",
+              "S5"
+            ]
+          }
+        },
+        "source_anchors": {
+          "S1_L1": {
+            "evidence_id": "S1",
+            "line": 1,
+            "text": "package main"
+          },
+          "S1_L3": {
+            "evidence_id": "S1",
+            "line": 3,
+            "text": "import ("
+          },
+          "S1_L5": {
+            "evidence_id": "S1",
+            "line": 5,
+            "text": "\"crypto/tls\""
+          },
+          "S1_L9": {
+            "evidence_id": "S1",
+            "line": 9,
+            "text": "\"io/ioutil\""
+          },
+          "S1_L11": {
+            "evidence_id": "S1",
+            "line": 11,
+            "text": "\"net/http\""
+          },
+          "S1_L13": {
+            "evidence_id": "S1",
+            "line": 13,
+            "text": "\"strings\""
+          },
+          "S1_L18": {
+            "evidence_id": "S1",
+            "line": 18,
+            "text": "type probeArgs []string"
+          },
+          "S1_L20": {
+            "evidence_id": "S1",
+            "line": 20,
+            "text": "func (p *probeArgs) Set(val string) error {"
+          },
+          "S1_L21": {
+            "evidence_id": "S1",
+            "line": 21,
+            "text": "*p = append(*p, val)"
+          },
+          "S1_L22": {
+            "evidence_id": "S1",
+            "line": 22,
+            "text": "return nil"
+          },
+          "S1_L25": {
+            "evidence_id": "S1",
+            "line": 25,
+            "text": "func (p probeArgs) String() string {"
+          },
+          "S1_L26": {
+            "evidence_id": "S1",
+            "line": 26,
+            "text": "return strings.Join(p, \",\")"
+          },
+          "S2_L29": {
+            "evidence_id": "S2",
+            "line": 29,
+            "text": "func main() {"
+          },
+          "S2_L31": {
+            "evidence_id": "S2",
+            "line": 31,
+            "text": "// concurrency flag"
+          },
+          "S2_L32": {
+            "evidence_id": "S2",
+            "line": 32,
+            "text": "var concurrency int"
+          },
+          "S2_L33": {
+            "evidence_id": "S2",
+            "line": 33,
+            "text": "flag.IntVar(&concurrency, \"c\", 20, \"set the concurrency level (split equally between HTTPS and HTTP requests)\")"
+          },
+          "S2_L35": {
+            "evidence_id": "S2",
+            "line": 35,
+            "text": "// probe flags"
+          },
+          "S2_L36": {
+            "evidence_id": "S2",
+            "line": 36,
+            "text": "var probes probeArgs"
+          },
+          "S2_L37": {
+            "evidence_id": "S2",
+            "line": 37,
+            "text": "flag.Var(&probes, \"p\", \"add additional probe (proto:port)\")"
+          },
+          "S2_L39": {
+            "evidence_id": "S2",
+            "line": 39,
+            "text": "// skip default probes flag"
+          },
+          "S2_L40": {
+            "evidence_id": "S2",
+            "line": 40,
+            "text": "var skipDefault bool"
+          },
+          "S2_L41": {
+            "evidence_id": "S2",
+            "line": 41,
+            "text": "flag.BoolVar(&skipDefault, \"s\", false, \"skip the default probes (http:80 and https:443)\")"
+          },
+          "S2_L43": {
+            "evidence_id": "S2",
+            "line": 43,
+            "text": "// timeout flag"
+          },
+          "S2_L44": {
+            "evidence_id": "S2",
+            "line": 44,
+            "text": "var to int"
+          },
+          "S2_L45": {
+            "evidence_id": "S2",
+            "line": 45,
+            "text": "flag.IntVar(&to, \"t\", 10000, \"timeout (milliseconds)\")"
+          },
+          "S2_L47": {
+            "evidence_id": "S2",
+            "line": 47,
+            "text": "// prefer https"
+          },
+          "S2_L48": {
+            "evidence_id": "S2",
+            "line": 48,
+            "text": "var preferHTTPS bool"
+          },
+          "S2_L49": {
+            "evidence_id": "S2",
+            "line": 49,
+            "text": "flag.BoolVar(&preferHTTPS, \"prefer-https\", false, \"only try plain HTTP if HTTPS fails\")"
+          },
+          "S2_L51": {
+            "evidence_id": "S2",
+            "line": 51,
+            "text": "// HTTP method to use"
+          },
+          "S2_L52": {
+            "evidence_id": "S2",
+            "line": 52,
+            "text": "var method string"
+          },
+          "S2_L53": {
+            "evidence_id": "S2",
+            "line": 53,
+            "text": "flag.StringVar(&method, \"method\", \"GET\", \"HTTP method to use\")"
+          },
+          "S2_L55": {
+            "evidence_id": "S2",
+            "line": 55,
+            "text": "flag.Parse()"
+          },
+          "S2_L57": {
+            "evidence_id": "S2",
+            "line": 57,
+            "text": "// make an actual time.Duration out of the timeout"
+          },
+          "S2_L58": {
+            "evidence_id": "S2",
+            "line": 58,
+            "text": "timeout := time.Duration(to * 1000000)"
+          },
+          "S2_L60": {
+            "evidence_id": "S2",
+            "line": 60,
+            "text": "var tr = &http.Transport{"
+          },
+          "S2_L61": {
+            "evidence_id": "S2",
+            "line": 61,
+            "text": "MaxIdleConns:      30,"
+          },
+          "S2_L62": {
+            "evidence_id": "S2",
+            "line": 62,
+            "text": "IdleConnTimeout:   time.Second,"
+          },
+          "S2_L63": {
+            "evidence_id": "S2",
+            "line": 63,
+            "text": "DisableKeepAlives: true,"
+          },
+          "S2_L64": {
+            "evidence_id": "S2",
+            "line": 64,
+            "text": "TLSClientConfig:   &tls.Config{InsecureSkipVerify: true},"
+          },
+          "S2_L65": {
+            "evidence_id": "S2",
+            "line": 65,
+            "text": "DialContext: (&net.Dialer{"
+          },
+          "S2_L66": {
+            "evidence_id": "S2",
+            "line": 66,
+            "text": "Timeout:   timeout,"
+          },
+          "S2_L67": {
+            "evidence_id": "S2",
+            "line": 67,
+            "text": "KeepAlive: time.Second,"
+          },
+          "S2_L68": {
+            "evidence_id": "S2",
+            "line": 68,
+            "text": "}).DialContext,"
+          },
+          "S2_L71": {
+            "evidence_id": "S2",
+            "line": 71,
+            "text": "re := func(req *http.Request, via []*http.Request) error {"
+          },
+          "S2_L72": {
+            "evidence_id": "S2",
+            "line": 72,
+            "text": "return http.ErrUseLastResponse"
+          },
+          "S2_L75": {
+            "evidence_id": "S2",
+            "line": 75,
+            "text": "client := &http.Client{"
+          },
+          "S2_L76": {
+            "evidence_id": "S2",
+            "line": 76,
+            "text": "Transport:     tr,"
+          },
+          "S2_L77": {
+            "evidence_id": "S2",
+            "line": 77,
+            "text": "CheckRedirect: re,"
+          },
+          "S2_L78": {
+            "evidence_id": "S2",
+            "line": 78,
+            "text": "Timeout:       timeout,"
+          },
+          "S2_L81": {
+            "evidence_id": "S2",
+            "line": 81,
+            "text": "// domain/port pairs are initially sent on the httpsURLs channel."
+          },
+          "S2_L82": {
+            "evidence_id": "S2",
+            "line": 82,
+            "text": "// If they are listening and the --prefer-https flag is set then"
+          },
+          "S2_L83": {
+            "evidence_id": "S2",
+            "line": 83,
+            "text": "// no HTTP check is performed; otherwise they're put onto the httpURLs"
+          },
+          "S2_L84": {
+            "evidence_id": "S2",
+            "line": 84,
+            "text": "// channel for an HTTP check."
+          },
+          "S2_L85": {
+            "evidence_id": "S2",
+            "line": 85,
+            "text": "httpsURLs := make(chan string)"
+          },
+          "S2_L86": {
+            "evidence_id": "S2",
+            "line": 86,
+            "text": "httpURLs := make(chan string)"
+          },
+          "S2_L87": {
+            "evidence_id": "S2",
+            "line": 87,
+            "text": "output := make(chan string)"
+          },
+          "S3_L89": {
+            "evidence_id": "S3",
+            "line": 89,
+            "text": "// HTTPS workers"
+          },
+          "S3_L90": {
+            "evidence_id": "S3",
+            "line": 90,
+            "text": "var httpsWG sync.WaitGroup"
+          },
+          "S3_L91": {
+            "evidence_id": "S3",
+            "line": 91,
+            "text": "for i := 0; i < concurrency/2; i++ {"
+          },
+          "S3_L92": {
+            "evidence_id": "S3",
+            "line": 92,
+            "text": "httpsWG.Add(1)"
+          },
+          "S3_L94": {
+            "evidence_id": "S3",
+            "line": 94,
+            "text": "go func() {"
+          },
+          "S3_L95": {
+            "evidence_id": "S3",
+            "line": 95,
+            "text": "for url := range httpsURLs {"
+          },
+          "S3_L97": {
+            "evidence_id": "S3",
+            "line": 97,
+            "text": "// always try HTTPS first"
+          },
+          "S3_L98": {
+            "evidence_id": "S3",
+            "line": 98,
+            "text": "withProto := \"https://\" + url"
+          },
+          "S3_L99": {
+            "evidence_id": "S3",
+            "line": 99,
+            "text": "if isListening(client, withProto, method) {"
+          },
+          "S3_L100": {
+            "evidence_id": "S3",
+            "line": 100,
+            "text": "output <- withProto"
+          },
+          "S3_L102": {
+            "evidence_id": "S3",
+            "line": 102,
+            "text": "// skip trying HTTP if --prefer-https is set"
+          },
+          "S3_L103": {
+            "evidence_id": "S3",
+            "line": 103,
+            "text": "if preferHTTPS {"
+          },
+          "S3_L104": {
+            "evidence_id": "S3",
+            "line": 104,
+            "text": "continue"
+          },
+          "S3_L108": {
+            "evidence_id": "S3",
+            "line": 108,
+            "text": "httpURLs <- url"
+          },
+          "S3_L111": {
+            "evidence_id": "S3",
+            "line": 111,
+            "text": "httpsWG.Done()"
+          },
+          "S3_L115": {
+            "evidence_id": "S3",
+            "line": 115,
+            "text": "// HTTP workers"
+          },
+          "S3_L116": {
+            "evidence_id": "S3",
+            "line": 116,
+            "text": "var httpWG sync.WaitGroup"
+          },
+          "S3_L117": {
+            "evidence_id": "S3",
+            "line": 117,
+            "text": "for i := 0; i < concurrency/2; i++ {"
+          },
+          "S3_L118": {
+            "evidence_id": "S3",
+            "line": 118,
+            "text": "httpWG.Add(1)"
+          },
+          "S3_L120": {
+            "evidence_id": "S3",
+            "line": 120,
+            "text": "go func() {"
+          },
+          "S3_L121": {
+            "evidence_id": "S3",
+            "line": 121,
+            "text": "for url := range httpURLs {"
+          },
+          "S3_L122": {
+            "evidence_id": "S3",
+            "line": 122,
+            "text": "withProto := \"http://\" + url"
+          },
+          "S3_L123": {
+            "evidence_id": "S3",
+            "line": 123,
+            "text": "if isListening(client, withProto, method) {"
+          },
+          "S3_L124": {
+            "evidence_id": "S3",
+            "line": 124,
+            "text": "output <- withProto"
+          },
+          "S3_L125": {
+            "evidence_id": "S3",
+            "line": 125,
+            "text": "continue"
+          },
+          "S3_L129": {
+            "evidence_id": "S3",
+            "line": 129,
+            "text": "httpWG.Done()"
+          },
+          "S3_L133": {
+            "evidence_id": "S3",
+            "line": 133,
+            "text": "// Close the httpURLs channel when the HTTPS workers are done"
+          },
+          "S3_L134": {
+            "evidence_id": "S3",
+            "line": 134,
+            "text": "go func() {"
+          },
+          "S3_L135": {
+            "evidence_id": "S3",
+            "line": 135,
+            "text": "httpsWG.Wait()"
+          },
+          "S3_L136": {
+            "evidence_id": "S3",
+            "line": 136,
+            "text": "close(httpURLs)"
+          },
+          "S3_L139": {
+            "evidence_id": "S3",
+            "line": 139,
+            "text": "// Output worker"
+          },
+          "S3_L140": {
+            "evidence_id": "S3",
+            "line": 140,
+            "text": "var outputWG sync.WaitGroup"
+          },
+          "S3_L141": {
+            "evidence_id": "S3",
+            "line": 141,
+            "text": "outputWG.Add(1)"
+          },
+          "S3_L142": {
+            "evidence_id": "S3",
+            "line": 142,
+            "text": "go func() {"
+          },
+          "S3_L143": {
+            "evidence_id": "S3",
+            "line": 143,
+            "text": "for o := range output {"
+          },
+          "S3_L144": {
+            "evidence_id": "S3",
+            "line": 144,
+            "text": "fmt.Println(o)"
+          },
+          "S3_L146": {
+            "evidence_id": "S3",
+            "line": 146,
+            "text": "outputWG.Done()"
+          },
+          "S4_L149": {
+            "evidence_id": "S4",
+            "line": 149,
+            "text": "// Close the output channel when the HTTP workers are done"
+          },
+          "S4_L150": {
+            "evidence_id": "S4",
+            "line": 150,
+            "text": "go func() {"
+          },
+          "S4_L151": {
+            "evidence_id": "S4",
+            "line": 151,
+            "text": "httpWG.Wait()"
+          },
+          "S4_L152": {
+            "evidence_id": "S4",
+            "line": 152,
+            "text": "close(output)"
+          },
+          "S4_L155": {
+            "evidence_id": "S4",
+            "line": 155,
+            "text": "// accept domains on stdin"
+          },
+          "S4_L156": {
+            "evidence_id": "S4",
+            "line": 156,
+            "text": "sc := bufio.NewScanner(os.Stdin)"
+          },
+          "S4_L157": {
+            "evidence_id": "S4",
+            "line": 157,
+            "text": "for sc.Scan() {"
+          },
+          "S4_L158": {
+            "evidence_id": "S4",
+            "line": 158,
+            "text": "domain := strings.ToLower(sc.Text())"
+          },
+          "S4_L160": {
+            "evidence_id": "S4",
+            "line": 160,
+            "text": "// submit standard port checks"
+          },
+          "S4_L161": {
+            "evidence_id": "S4",
+            "line": 161,
+            "text": "if !skipDefault {"
+          },
+          "S4_L162": {
+            "evidence_id": "S4",
+            "line": 162,
+            "text": "httpsURLs <- domain"
+          },
+          "S4_L165": {
+            "evidence_id": "S4",
+            "line": 165,
+            "text": "// Adding port templates"
+          },
+          "S4_L166": {
+            "evidence_id": "S4",
+            "line": 166,
+            "text": "xlarge := []string{\"81\", \"300\", \"591\", \"593\", \"832\", \"981\", \"1010\", \"1311\", \"2082\", \"2087\", \"2095\", \"2096\", \"2480\", \"3000\", \"3128\", \"3333\", \"4243\", \"4567\", \"4711\", \"4712\", \"4993\", \"5000\", \"5104\", \"5108\", \"5800\", \"6543\", \"7000\", \"7396\", \"7474\", \"8000\", \"8001\", \"8008\", \"8014\", \"8042\", \"8069\", \"8080\", \"8081\", \"8088\", \"8090\", \"8091\", \"8118\", \"8123\", \"8172\", \"8222\", \"8243\", \"8280\", \"8281\", \"8333\", \"8443\", \"8500\", \"8834\", \"8880\", \"8888\", \"8983\", \"9000\", \"9043\", \"9060\", \"9080\", \"9090\", \"9091\", \"9200\", \"9443\", \"9800\", \"9981\", \"12443\", \"16080\", \"18091\", \"18092\", \"20720\", \"28017\"}"
+          },
+          "S4_L167": {
+            "evidence_id": "S4",
+            "line": 167,
+            "text": "large := []string{\"81\", \"591\", \"2082\", \"2087\", \"2095\", \"2096\", \"3000\", \"8000\", \"8001\", \"8008\", \"8080\", \"8083\", \"8443\", \"8834\", \"8888\"}"
+          },
+          "S4_L169": {
+            "evidence_id": "S4",
+            "line": 169,
+            "text": "// submit any additional proto:port probes"
+          },
+          "S4_L170": {
+            "evidence_id": "S4",
+            "line": 170,
+            "text": "for _, p := range probes {"
+          },
+          "S4_L171": {
+            "evidence_id": "S4",
+            "line": 171,
+            "text": "switch p {"
+          },
+          "S4_L172": {
+            "evidence_id": "S4",
+            "line": 172,
+            "text": "case \"xlarge\":"
+          },
+          "S4_L173": {
+            "evidence_id": "S4",
+            "line": 173,
+            "text": "for _, port := range xlarge {"
+          },
+          "S4_L174": {
+            "evidence_id": "S4",
+            "line": 174,
+            "text": "httpsURLs <- fmt.Sprintf(\"%s:%s\", domain, port)"
+          },
+          "S4_L176": {
+            "evidence_id": "S4",
+            "line": 176,
+            "text": "case \"large\":"
+          },
+          "S4_L177": {
+            "evidence_id": "S4",
+            "line": 177,
+            "text": "for _, port := range large {"
+          },
+          "S4_L178": {
+            "evidence_id": "S4",
+            "line": 178,
+            "text": "httpsURLs <- fmt.Sprintf(\"%s:%s\", domain, port)"
+          },
+          "S4_L180": {
+            "evidence_id": "S4",
+            "line": 180,
+            "text": "default:"
+          },
+          "S4_L181": {
+            "evidence_id": "S4",
+            "line": 181,
+            "text": "pair := strings.SplitN(p, \":\", 2)"
+          },
+          "S4_L182": {
+            "evidence_id": "S4",
+            "line": 182,
+            "text": "if len(pair) != 2 {"
+          },
+          "S4_L183": {
+            "evidence_id": "S4",
+            "line": 183,
+            "text": "continue"
+          },
+          "S4_L186": {
+            "evidence_id": "S4",
+            "line": 186,
+            "text": "// This is a little bit funny as \"https\" will imply an"
+          },
+          "S4_L187": {
+            "evidence_id": "S4",
+            "line": 187,
+            "text": "// http check as well unless the --prefer-https flag is"
+          },
+          "S4_L188": {
+            "evidence_id": "S4",
+            "line": 188,
+            "text": "// set. On balance I don't think that's *such* a bad thing"
+          },
+          "S4_L189": {
+            "evidence_id": "S4",
+            "line": 189,
+            "text": "// but it is maybe a little unexpected."
+          },
+          "S4_L190": {
+            "evidence_id": "S4",
+            "line": 190,
+            "text": "if strings.ToLower(pair[0]) == \"https\" {"
+          },
+          "S4_L191": {
+            "evidence_id": "S4",
+            "line": 191,
+            "text": "httpsURLs <- fmt.Sprintf(\"%s:%s\", domain, pair[1])"
+          },
+          "S4_L192": {
+            "evidence_id": "S4",
+            "line": 192,
+            "text": "} else {"
+          },
+          "S4_L193": {
+            "evidence_id": "S4",
+            "line": 193,
+            "text": "httpURLs <- fmt.Sprintf(\"%s:%s\", domain, pair[1])"
+          },
+          "S4_L199": {
+            "evidence_id": "S4",
+            "line": 199,
+            "text": "// once we've sent all the URLs off we can close the"
+          },
+          "S4_L200": {
+            "evidence_id": "S4",
+            "line": 200,
+            "text": "// input/httpsURLs channel. The workers will finish what they're"
+          },
+          "S4_L201": {
+            "evidence_id": "S4",
+            "line": 201,
+            "text": "// doing and then call 'Done' on the WaitGroup"
+          },
+          "S4_L202": {
+            "evidence_id": "S4",
+            "line": 202,
+            "text": "close(httpsURLs)"
+          },
+          "S4_L204": {
+            "evidence_id": "S4",
+            "line": 204,
+            "text": "// check there were no errors reading stdin (unlikely)"
+          },
+          "S4_L205": {
+            "evidence_id": "S4",
+            "line": 205,
+            "text": "if err := sc.Err(); err != nil {"
+          },
+          "S4_L206": {
+            "evidence_id": "S4",
+            "line": 206,
+            "text": "fmt.Fprintf(os.Stderr, \"failed to read input: %s\\n\", err)"
+          },
+          "S5_L209": {
+            "evidence_id": "S5",
+            "line": 209,
+            "text": "// Wait until the output waitgroup is done"
+          },
+          "S5_L210": {
+            "evidence_id": "S5",
+            "line": 210,
+            "text": "outputWG.Wait()"
+          },
+          "S6_L213": {
+            "evidence_id": "S6",
+            "line": 213,
+            "text": "func isListening(client *http.Client, url, method string) bool {"
+          },
+          "S6_L215": {
+            "evidence_id": "S6",
+            "line": 215,
+            "text": "req, err := http.NewRequest(method, url, nil)"
+          },
+          "S6_L216": {
+            "evidence_id": "S6",
+            "line": 216,
+            "text": "if err != nil {"
+          },
+          "S6_L217": {
+            "evidence_id": "S6",
+            "line": 217,
+            "text": "return false"
+          },
+          "S6_L220": {
+            "evidence_id": "S6",
+            "line": 220,
+            "text": "req.Header.Add(\"Connection\", \"close\")"
+          },
+          "S6_L221": {
+            "evidence_id": "S6",
+            "line": 221,
+            "text": "req.Close = true"
+          },
+          "S6_L223": {
+            "evidence_id": "S6",
+            "line": 223,
+            "text": "resp, err := client.Do(req)"
+          },
+          "S6_L224": {
+            "evidence_id": "S6",
+            "line": 224,
+            "text": "if resp != nil {"
+          },
+          "S6_L225": {
+            "evidence_id": "S6",
+            "line": 225,
+            "text": "io.Copy(ioutil.Discard, resp.Body)"
+          },
+          "S6_L226": {
+            "evidence_id": "S6",
+            "line": 226,
+            "text": "resp.Body.Close()"
+          },
+          "S6_L229": {
+            "evidence_id": "S6",
+            "line": 229,
+            "text": "if err != nil {"
+          },
+          "S6_L230": {
+            "evidence_id": "S6",
+            "line": 230,
+            "text": "return false"
+          },
+          "S6_L233": {
+            "evidence_id": "S6",
+            "line": 233,
+            "text": "return true"
+          },
+          "S7_L1": {
+            "evidence_id": "S7",
+            "line": 1,
+            "text": "module github.com/tomnomnom/httprobe"
+          }
+        },
+        "result": {
+          "defects": [
+            {
+              "claim_id": "EN_P1",
+              "source_anchor_id": "S2_L29",
+              "reason": "The main component in main.go is responsible for orchestrating the probe process, but the text does not explicitly state this."
+            }
+          ],
+          "source_anchor_id": "S2_L29",
+          "verdict": "rejected"
+        }
+      }
+    },
+    {
+      "event": "first_generation_reviewer_source_conflict",
+      "payload": {
+        "conflicts": [
+          {
+            "defect": {
+              "claim_id": "EN_P1",
+              "source_anchor_id": "S2_L29",
+              "reason": "The main component in main.go is responsible for orchestrating the probe process, but the text does not explicitly state this."
+            },
+            "verbatim_passage_present": "The main component in main.go is responsible for orchestrating the probe process"
+          },
+          {
+            "defect": {
+              "claim_id": "EN_P1",
+              "source_anchor_id": "S2_L29",
+              "reason": "The main component in main.go is responsible for orchestrating the probe process, but the text does not explicitly state this."
+            },
+            "verbatim_passage_present": "The main component in main.go is responsible for orchestrating the probe process"
+          }
+        ],
+        "candidate_preserved": true,
+        "documentation_rewritten": false
+      }
+    }
+  ]
+}

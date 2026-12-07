@@ -1,0 +1,32 @@
+require 'net/http'
+require 'json'
+STDOUT.sync = true
+body = JSON.parse(File.read('/agent/research/docker-model-selection-20261128/resume-04/native-linear-request.json'))
+body['options']['num_thread'] = 2
+body['options']['num_predict'] = 32
+body['stream'] = true
+body['keep_alive'] = 0
+puts JSON.generate(event: 'campaign_throughput_request', body: body, scope: '32-token performance-only probe; partial structured output expected; never documentation acceptance')
+uri = URI('http://ollama:11434/api/chat')
+http = Net::HTTP.new(uri.host, uri.port)
+http.open_timeout = 10
+http.read_timeout = 480
+request = Net::HTTP::Post.new(uri, 'Content-Type' => 'application/json')
+request.body = JSON.generate(body)
+started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+buffer = ''
+begin
+  http.request(request) do |response|
+    raise "HTTP #{response.code}" unless response.is_a?(Net::HTTPSuccess)
+    response.read_body do |chunk|
+      buffer << chunk
+      while (index = buffer.index("\n"))
+        line = buffer.slice!(0..index)
+        puts JSON.generate(event: 'campaign_throughput_chunk', elapsed_seconds: Process.clock_gettime(Process::CLOCK_MONOTONIC) - started, body: JSON.parse(line)) unless line.strip.empty?
+      end
+    end
+  end
+  puts JSON.generate(event: 'campaign_unit_result', performance_only: true, elapsed_seconds: Process.clock_gettime(Process::CLOCK_MONOTONIC) - started)
+rescue => e
+  puts JSON.generate(event: 'campaign_unit_error', performance_only: true, error: e.message, elapsed_seconds: Process.clock_gettime(Process::CLOCK_MONOTONIC) - started)
+end

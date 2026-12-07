@@ -1,0 +1,56 @@
+{
+  "source": "package main\nimport \"fmt\"\nfunc first() {\n fmt.Println(\"second()\")\n}\nfunc second() {\n}\n",
+  "analysis": {
+    "files": {
+      "main.go": {
+        "functions": [
+          {
+            "name": "first",
+            "first": 3,
+            "last": 5,
+            "caught_exception_identifiers": [],
+            "direct_return_mapping_identifiers": [],
+            "raised_errors": [],
+            "lexical_calls": [
+              {
+                "name": "fmt.Println",
+                "line": 4
+              },
+              {
+                "name": "second",
+                "line": 4
+              }
+            ],
+            "analysis": "bounded lexical definition spans; not runtime or type proof",
+            "closed_examples": null
+          },
+          {
+            "name": "second",
+            "first": 6,
+            "last": 7,
+            "caught_exception_identifiers": [],
+            "direct_return_mapping_identifiers": [],
+            "raised_errors": [],
+            "lexical_calls": [],
+            "analysis": "bounded lexical definition spans; not runtime or type proof",
+            "closed_examples": null
+          }
+        ],
+        "imports": []
+      }
+    },
+    "predicates": [],
+    "skip_guards": [],
+    "layout_producer": {
+      "path": "backend/lib/documentation/python_structure.py",
+      "sha256": "d9d7da9ad2662f39c9b43a424bfb6b934f4c755032c2d3a1c04bc77f7b1f376f",
+      "role": "existing source range, caught-exception and direct-return mapping analysis consumed by project retrieval"
+    },
+    "closed_examples_producer": {
+      "path": "backend/lib/documentation/source_contracts.py",
+      "sha256": "45fc87764ba4eb38d404aa2ae11a19bed0aaea0dff0208b5ba6addc830672690",
+      "source_executed": false
+    }
+  },
+  "confirmed_defect": "Call-looking text inside a string incorrectly counted as local call"
+}

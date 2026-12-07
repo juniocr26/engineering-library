@@ -1,0 +1,42 @@
+require '/app/backend/lib/documentation/command'
+STDOUT.sync = true
+c = Documentation::Command.new(ENV.to_h.merge('DOCS_AUDIT' => '1'))
+def c.audit(event, payload); puts JSON.generate(event: event, payload: payload); end
+sample = ENV.fetch('REPLAY_SAMPLE', 'negative')
+relative = case sample
+when 'negative' then 'resume-03/phi4-resource-return-production-dictionary17-pipeline.ndjson'
+when 'positive' then 'resume-02/coder-real-pipeline.ndjson'
+when 'negative-native' then 'resume-04/qwen354-native-review-resume10-pipeline.ndjson'
+else raise 'unsupported preserved sample'
+end
+rows = File.readlines('/agent/research/docker-model-selection-20261128/' + relative).map { |line| JSON.parse(line) }
+candidate = rows.find { |row| row['event'] == 'first_generation_accepted_unit' }.fetch('payload').fetch('candidate')
+review_request = rows.select { |row| row['event'] == 'model_request' }.map { |row| row['payload'] }.find { |body| body.dig('format', 'properties', 'assessments') }
+message = review_request.fetch('messages').find { |entry| entry['role'] == 'user' }
+encoded = message.fetch('content').match(/EVIDENCE JSON:\n(.*?)\nTASK:\n/m)
+raise 'preserved review evidence not found' unless encoded
+source = JSON.parse(encoded[1]).fetch('source')
+cards = source.transform_values do |card|
+  card.merge('sha256' => c.digest(card.fetch('quote')), 'scope' => card['definition_complete'] ? 'complete parsed definition' : 'historical quoted source; original completeness metadata retained')
+end
+raise 'historical citation unavailable' unless (candidate.fetch('evidence_ids') - cards.keys).empty?
+files = {}
+cards.group_by { |_, card| card.fetch('path') }.each do |path, entries|
+  lines = Array.new(entries.map { |_, card| card.fetch('last') }.max, "\n")
+  entries.each { |_, card| card.fetch('quote').lines.each_with_index { |line, index| lines[card.fetch('first') - 1 + index] = line } }
+  files[path] = lines.join
+end
+out, err, status = Open3.capture3('python3', '/app/backend/lib/documentation/project_structure.py', stdin_data: JSON.generate(files))
+raise err unless status.success?
+c.instance_variable_set(:@project_structure, JSON.parse(out))
+c.instance_variable_set(:@active_project_identity, { 'name' => 'Preserved source factual-review replay' })
+citations = candidate.fetch('evidence_ids').map { |id| card = cards.fetch(id); "[#{card['path']}:#{card['first']}-#{card['last']}]" }.join("\n\n")
+prose = %w[en pt_br].to_h { |language| [language, candidate.fetch(language) + "\n\n" + citations] }
+puts JSON.generate(event: 'campaign_preserved_review_source', original_trace: relative, sample: sample, source_ids: cards.keys, candidate_sha256: c.digest(JSON.generate(candidate)), source_hashes: cards.transform_values { |card| c.digest(card.fetch('quote')) }, scope: 'Blind factual-review replay of unchanged historical output/source; no writer, translation or publication; expected outcome is not supplied to model')
+exit if ENV['REPLAY_PREVIEW'] == '1'
+begin
+  review = c.first_generation_review(prose, cards)
+  puts JSON.generate(event: 'campaign_unit_result', factual_review_replay_only: true, review: review)
+rescue => e
+  puts JSON.generate(event: 'campaign_unit_error', error: e.message, trace: e.backtrace.first(4))
+end

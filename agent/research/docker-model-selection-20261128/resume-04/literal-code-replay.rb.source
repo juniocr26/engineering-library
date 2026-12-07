@@ -1,0 +1,30 @@
+require '/app/backend/lib/documentation/command'
+require 'prism'
+STDOUT.sync = true
+load '/agent/research/docker-model-selection-20261128/resume-04/linear-projection-module.rb.source'
+load '/agent/research/docker-model-selection-20261128/resume-04/literal-code-translation.rb.source'
+c = Documentation::Command.new(ENV.to_h.merge('DOCS_AUDIT' => '1'))
+def c.audit(event, payload); puts JSON.generate(event: event, payload: payload); end
+c.singleton_class.prepend(LinearSyntaxProjection)
+c.singleton_class.prepend(LiteralCodeTranslation)
+rows = File.readlines('/agent/research/docker-model-selection-20261128/resume-04/coder7-relations-reversed05-pipeline.ndjson').map { |line| JSON.parse(line) }
+responses = rows.select { |row| row['event'] == 'model_response' }.map { |row| JSON.parse(row.dig('payload', 'body')) }
+english = JSON.parse(responses.fetch(1).fetch('message').fetch('content')).fetch('en')
+entry = JSON.parse(File.read('/agent/research/docker-model-selection-20261128/resume-04/fresh-cases.json')).fetch('reversed')
+path = entry.fetch('path'); files = { path => entry.fetch('source') }
+out, err, status = Open3.capture3('python3', '/app/backend/lib/documentation/project_structure.py', stdin_data: JSON.generate(files))
+raise err unless status.success?
+c.instance_variable_set(:@project_structure, JSON.parse(out))
+c.instance_variable_set(:@active_project_identity, { 'name' => 'Matched original-English translation protocol comparison' })
+cards = c.first_generation_cards(files).select { |_, card| card['symbol'] == entry.fetch('symbol') }
+puts JSON.generate(event: 'campaign_replay_source', english: english, english_sha256: c.digest(english), new_English_generation: false, cards: cards, identity: c.approved_model_identity(c.model_recovery_lock), scope: 'Original local-model English unchanged; new whole-paragraph literal-code translation and existing normal mechanical/factual review; not a new generated unit')
+begin
+  translated = c.first_generation_translate([english], []).first
+  citations = cards.values.map { |card| "[#{card['path']}:#{card['first']}-#{card['last']}]" }.join("\n\n")
+  candidate = { 'en' => english + "\n\n" + citations, 'pt_br' => translated + "\n\n" + citations }
+  issues = c.project_mechanical_issues(candidate, files, biography: true)
+  review = issues.empty? ? c.first_generation_review(candidate, cards) : nil
+  puts JSON.generate(event: 'campaign_unit_result', replay_only: true, new_English_generation: false, result: { en: english, pt_br: translated }, mechanical_issues: issues, review: review)
+rescue => e
+  puts JSON.generate(event: 'campaign_unit_error', replay_only: true, error: e.message, trace: e.backtrace.first(4))
+end

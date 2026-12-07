@@ -1,0 +1,15 @@
+import sys,subprocess,json,datetime,time
+from pathlib import Path
+p=Path('agent/research/docker-model-selection-20261128/resume-04');name,case=sys.argv[1:3]
+f=p/(name+'-pipeline.ndjson')
+if f.exists():raise SystemExit('Refuse duplicate run')
+command=['docker','compose','exec','-T','-e','DOCS_MODEL=qwen2.5-coder:7b','-e','EVAL_CASE='+case,'-e','EVAL_RUN='+name,'backend','bundle','exec','ruby','/agent/research/docker-model-selection-20261128/resume-04/linear-syntax-probe.rb.source']
+started=datetime.datetime.now(datetime.timezone.utc).isoformat();monitor=subprocess.Popen(['python3','/tmp/el-cont-monitor04.py',name],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
+with f.open('x') as output,(p/(name+'-stderr.txt')).open('x') as errors:
+ result=subprocess.run(command,stdout=output,stderr=errors,timeout=1200)
+if not any(x in f.read_text() for x in ['"event":"campaign_unit_result"','"event":"campaign_unit_error"']):
+ with f.open('a') as output:output.write(json.dumps({'event':'campaign_unit_error','error':'driver exited before terminal result','exit_code':result.returncode})+'\n')
+try:out,err=monitor.communicate(timeout=40)
+except subprocess.TimeoutExpired:monitor.terminate();out,err=monitor.communicate()
+receipt={'started_at':started,'finished_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'command':command,'exit_code':result.returncode,'monitor_stdout':out,'monitor_stderr':err}
+(p/(name+'-execution.json')).write_text(json.dumps(receipt,indent=2)+'\n');print(json.dumps(receipt))

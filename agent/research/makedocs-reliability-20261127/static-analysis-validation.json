@@ -1,0 +1,364 @@
+{
+  "syntax": "passed",
+  "files": [
+    "tools/host_filesystem.py",
+    "backend/lib/documentation/project_structure.py",
+    "backend/lib/documentation/refinement_plan.py",
+    "backend/lib/documentation/source_contracts.py"
+  ],
+  "static_analysis": [
+    {
+      "language": "go",
+      "functions": [
+        "scale",
+        "label",
+        "main"
+      ],
+      "closed_examples": {
+        "scale": {
+          "profile": "closed integer/string branch expressions, illustrative static cases only",
+          "source_sha256": "bb5500ee2a477eb3e08a18c8d807e3ec890e113168bc738d4981e55b804140df",
+          "parameters": [
+            "value",
+            "factor"
+          ],
+          "guard": "factor < 0",
+          "cases": [
+            {
+              "inputs": {
+                "value": -2,
+                "factor": -2
+              },
+              "returns": 0
+            },
+            {
+              "inputs": {
+                "value": -2,
+                "factor": 0
+              },
+              "returns": 0
+            },
+            {
+              "inputs": {
+                "value": -2,
+                "factor": 2
+              },
+              "returns": -4
+            },
+            {
+              "inputs": {
+                "value": 0,
+                "factor": -2
+              },
+              "returns": 0
+            },
+            {
+              "inputs": {
+                "value": 0,
+                "factor": 0
+              },
+              "returns": 0
+            },
+            {
+              "inputs": {
+                "value": 0,
+                "factor": 2
+              },
+              "returns": 0
+            },
+            {
+              "inputs": {
+                "value": 2,
+                "factor": -2
+              },
+              "returns": 0
+            },
+            {
+              "inputs": {
+                "value": 2,
+                "factor": 0
+              },
+              "returns": 0
+            },
+            {
+              "inputs": {
+                "value": 2,
+                "factor": 2
+              },
+              "returns": 4
+            }
+          ],
+          "source_executed": false,
+          "limits": "No decorators, calls, mutation, loops, overloads or runtime/type/name-binding certification. Small signed-integer inputs avoid arithmetic overflow in this profile."
+        },
+        "label": {
+          "profile": "closed integer/string branch expressions, illustrative static cases only",
+          "source_sha256": "7757bc9136b66e915d867cdd3be9f33d022cef323080ec4dbb870f8d96b028cf",
+          "parameters": [
+            "value"
+          ],
+          "guard": "value == 0",
+          "cases": [
+            {
+              "inputs": {
+                "value": -2
+              },
+              "returns": "scaled"
+            },
+            {
+              "inputs": {
+                "value": 0
+              },
+              "returns": "empty"
+            },
+            {
+              "inputs": {
+                "value": 2
+              },
+              "returns": "scaled"
+            }
+          ],
+          "source_executed": false,
+          "limits": "No decorators, calls, mutation, loops, overloads or runtime/type/name-binding certification. Small signed-integer inputs avoid arithmetic overflow in this profile."
+        },
+        "main": null
+      }
+    },
+    {
+      "language": "python",
+      "functions": [
+        "scale",
+        "describe",
+        "main"
+      ],
+      "closed_examples": {
+        "scale": {
+          "profile": "closed integer/string branch expressions, illustrative static cases only",
+          "source_sha256": "89aa7d72ebdd0de80c193022351aa9a52121a47d0e6cf1d1fc90b10c5736b308",
+          "parameters": [
+            "value",
+            "factor"
+          ],
+          "guard": "factor < 0",
+          "cases": [
+            {
+              "inputs": {
+                "value": -2,
+                "factor": -2
+              },
+              "raises": "ValueError"
+            },
+            {
+              "inputs": {
+                "value": -2,
+                "factor": 0
+              },
+              "returns": 0
+            },
+            {
+              "inputs": {
+                "value": -2,
+                "factor": 2
+              },
+              "returns": -4
+            },
+            {
+              "inputs": {
+                "value": 0,
+                "factor": -2
+              },
+              "raises": "ValueError"
+            },
+            {
+              "inputs": {
+                "value": 0,
+                "factor": 0
+              },
+              "returns": 0
+            },
+            {
+              "inputs": {
+                "value": 0,
+                "factor": 2
+              },
+              "returns": 0
+            },
+            {
+              "inputs": {
+                "value": 2,
+                "factor": -2
+              },
+              "raises": "ValueError"
+            },
+            {
+              "inputs": {
+                "value": 2,
+                "factor": 0
+              },
+              "returns": 0
+            },
+            {
+              "inputs": {
+                "value": 2,
+                "factor": 2
+              },
+              "returns": 4
+            }
+          ],
+          "source_executed": false,
+          "limits": "No decorators, calls, mutation, loops, overloads or runtime/type/name-binding certification. Small signed-integer inputs avoid arithmetic overflow in this profile."
+        },
+        "describe": {
+          "profile": "closed integer/string branch expressions, illustrative static cases only",
+          "source_sha256": "b62cbb226f722684a8d1aaea7c42922bec5da3dfa7a9d2c84369bb53b20954ff",
+          "parameters": [
+            "value"
+          ],
+          "guard": "value == 0",
+          "cases": [
+            {
+              "inputs": {
+                "value": -2
+              },
+              "returns": "scaled"
+            },
+            {
+              "inputs": {
+                "value": 0
+              },
+              "returns": "empty"
+            },
+            {
+              "inputs": {
+                "value": 2
+              },
+              "returns": "scaled"
+            }
+          ],
+          "source_executed": false,
+          "limits": "No decorators, calls, mutation, loops, overloads or runtime/type/name-binding certification. Small signed-integer inputs avoid arithmetic overflow in this profile."
+        },
+        "main": null
+      }
+    },
+    {
+      "language": "rust",
+      "functions": [
+        "scale",
+        "label",
+        "main"
+      ],
+      "closed_examples": {
+        "scale": {
+          "profile": "closed integer/string branch expressions, illustrative static cases only",
+          "source_sha256": "d650790168ba987f1e2e41cbec651739018d15d8d50401655091951c87e8f0df",
+          "parameters": [
+            "value",
+            "factor"
+          ],
+          "guard": "factor < 0",
+          "cases": [
+            {
+              "inputs": {
+                "value": -2,
+                "factor": -2
+              },
+              "returns": 0
+            },
+            {
+              "inputs": {
+                "value": -2,
+                "factor": 0
+              },
+              "returns": 0
+            },
+            {
+              "inputs": {
+                "value": -2,
+                "factor": 2
+              },
+              "returns": -4
+            },
+            {
+              "inputs": {
+                "value": 0,
+                "factor": -2
+              },
+              "returns": 0
+            },
+            {
+              "inputs": {
+                "value": 0,
+                "factor": 0
+              },
+              "returns": 0
+            },
+            {
+              "inputs": {
+                "value": 0,
+                "factor": 2
+              },
+              "returns": 0
+            },
+            {
+              "inputs": {
+                "value": 2,
+                "factor": -2
+              },
+              "returns": 0
+            },
+            {
+              "inputs": {
+                "value": 2,
+                "factor": 0
+              },
+              "returns": 0
+            },
+            {
+              "inputs": {
+                "value": 2,
+                "factor": 2
+              },
+              "returns": 4
+            }
+          ],
+          "source_executed": false,
+          "limits": "No decorators, calls, mutation, loops, overloads or runtime/type/name-binding certification. Small signed-integer inputs avoid arithmetic overflow in this profile."
+        },
+        "label": {
+          "profile": "closed integer/string branch expressions, illustrative static cases only",
+          "source_sha256": "543a818e9ad255d634837d1de9788cd5518814ed177909e2cd4b055977cd2d76",
+          "parameters": [
+            "value"
+          ],
+          "guard": "value == 0",
+          "cases": [
+            {
+              "inputs": {
+                "value": -2
+              },
+              "returns": "scaled"
+            },
+            {
+              "inputs": {
+                "value": 0
+              },
+              "returns": "empty"
+            },
+            {
+              "inputs": {
+                "value": 2
+              },
+              "returns": "scaled"
+            }
+          ],
+          "source_executed": false,
+          "limits": "No decorators, calls, mutation, loops, overloads or runtime/type/name-binding certification. Small signed-integer inputs avoid arithmetic overflow in this profile."
+        },
+        "main": null
+      }
+    }
+  ],
+  "source_code_executed": false,
+  "end_to_end_acceptance": false
+}

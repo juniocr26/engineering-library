@@ -1,0 +1,27 @@
+require '/app/backend/lib/documentation/command'
+require 'tmpdir'
+files={'sample.py'=>"def scale(value, factor):\n    if value < 0:\n        return 0\n    return value * factor\n"}
+out,err,st=Open3.capture3('python3','/app/backend/lib/documentation/project_structure.py',stdin_data:JSON.generate(files));raise err unless st.success?
+c=Documentation::Command.new;c.instance_variable_set(:@project_structure,JSON.parse(out));c.instance_variable_set(:@active_project_identity,{'name'=>'Sample'});c.instance_variable_set(:@project_language,{'language'=>'Python'})
+calls=[]
+c.define_singleton_method(:call_model) do |body|
+ props=body.fetch(:format).fetch(:properties);calls<<props.keys.map(&:to_s)
+ result=if props.key?(:en)
+ {'en'=>'`scale` takes two parameters, `value` and `factor`. When `value < 0`, it returns `0`; otherwise it returns `value * factor`.','evidence_ids'=>['S1']}
+ elsif props.key?(:translations)
+ {'translations'=>['A função ZXCODE001XZ recebe dois parâmetros, ZXCODE002XZ e ZXCODE003XZ. Quando ZXCODE004XZ, retorna ZXCODE005XZ; caso contrário, retorna ZXCODE006XZ.']}
+ else
+ {'assessments'=>%w[EN_P1 PT_BR_P2].to_h { |id| [id,{'source_anchor_id'=>'S1_L1','judgment'=>'supported','documentation_fact'=>'Two parameters; negative value returns zero, otherwise multiplication.','source_fact'=>'Two parameters; negative value returns zero, otherwise multiplication.','reason'=>'Supported conditional and equivalent translation.'}] }}
+ end
+ {'result'=>result}
+end
+Dir.mktmpdir('evidence-paragraph-contract-') do |dir|
+ c.instance_variable_set(:@attempt_directory,dir);cards=c.first_generation_cards(files);topic={'id'=>'internals/components','title_en'=>'Components'}
+ result=c.first_generation_paragraph(topic,cards,files,c.first_generation_context,'isolated-contract',0)
+ first=calls.size
+ reused=c.first_generation_paragraph(topic,cards,files,c.first_generation_context,'isolated-contract',0)
+ raise 'accepted unit not reused' unless result==reused && calls.size==first
+ events=File.readlines(dir+'/generation-events.ndjson').map { |l| JSON.parse(l) }
+ raise 'approval not persisted' unless events.any? { |e| e['event']=='first_generation_accepted_unit' }
+ puts JSON.pretty_generate(scope:'Temporary deterministic integration control; not actual model or interruption acceptance',model_stub_calls:first,accepted_record_persisted:true,reused_without_new_calls:true)
+end

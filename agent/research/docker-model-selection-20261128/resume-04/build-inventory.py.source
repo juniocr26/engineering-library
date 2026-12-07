@@ -1,0 +1,58 @@
+import json, subprocess, hashlib, datetime
+from pathlib import Path
+p = Path('agent/research/docker-model-selection-20261128/resume-04')
+output = p / 'file-inventory-final.json'
+if not output.exists(): output.write_text('{}\n')
+initial03 = {r['path']: r for r in json.loads((p.parent / 'resume-03/initial-working-tree.json').read_text())}
+initial04 = {r['path']: r for r in json.loads((p / 'initial-working-tree.json').read_text())}
+tracked = set(subprocess.check_output(['git', 'diff', '--name-only'], text=True).splitlines())
+untracked = set(subprocess.check_output(['git', 'ls-files', '--others', '--exclude-standard'], text=True).splitlines())
+part_hashes = {}
+indexes = list(Path('agent/recovery/model-artifacts').glob('*/partitioned-*/bundle.json'))
+indexes += [Path('agent/recovery/model-bundle.json')]
+registry = json.loads(Path('agent/recovery/partitions.json').read_text())
+for indexfile in indexes:
+    root = indexfile.parent
+    if indexfile.name == 'model-bundle.json':
+        root = Path(next(e['parts_root'] for e in registry['bundles'] if e['manifest'] == str(indexfile)))
+    for artifact in json.loads(indexfile.read_text())['artifacts']:
+        for part in artifact['parts']: part_hashes[str(root / part['path'])] = part['sha256']
+rows = []
+for name in sorted(tracked | untracked):
+    f = Path(name)
+    if not f.is_file():
+        rows.append({'path': name, 'category': 'deleted', 'purpose': 'unexpected missing file; requires investigation'})
+        continue
+    size = f.stat().st_size
+    sha = hashlib.sha256(f.read_bytes()).hexdigest() if size < 4000000 else part_hashes.get(name)
+    prior = initial03.get(name)
+    preserved = bool(prior and prior['bytes'] == size and (not prior.get('sha256') or not sha or prior['sha256'] == sha))
+    category = 'pre-existing preserved' if preserved else 'modified' if prior or name in tracked else 'created'
+    if '/parts/' in name: purpose = 'ordered immutable model part; SHA from verified recovery index'
+    elif name.endswith('first_generation.rb'): purpose = 'retained native Ruby method cards, semantic translation dictionary/terminology and exact marker validation; experimental Ripper hint archived'
+    elif name.endswith('command.rb'): purpose = 'adapter1.10.4; preserve existing model locks/profile checks and adaptive context'
+    elif name.endswith('/manifest.json') and '/model-artifacts/' in name: purpose = 'immutable model identity/original metadata and reconciled operational source pins'
+    elif name.startswith('agent/research/'): purpose = 'authorized durable research evidence, raw inference/measurements, checkpoint, source snapshot or per-file inventory; exact role indicated by filename'
+    elif name.startswith('agent/recovery/'): purpose = 'existing recovery implementation/index or current operational reconciliation supplement'
+    elif name.startswith('README'): purpose = 'pre-existing verified adaptive-context paragraph; safe Llama default preserved'
+    elif name == '.DS_Store': purpose = 'pre-existing Finder metadata; no campaign edit'
+    else: purpose = 'existing working-tree artifact; inspect origin and source-preservation receipt'
+    rows.append({'path': name, 'category_relative_to_resume03': category, 'origin_resume04': 'new in resume04' if name.startswith(str(p) + '/') or name.endswith('resume-03/checkpoint-resume04.json') or name not in initial04 else 'pre-existing at resume04 recovery', 'resume04_action': 'created' if name.startswith(str(p) + '/') or name.endswith('resume-03/checkpoint-resume04.json') or name not in initial04 else 'modified qualification history only' if name.endswith('/manifest.json') and ('/dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364/' in name or '/d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04/' in name) else 'pre-existing preserved; inspected/index-checked only', 'purpose': purpose, 'bytes': None if f == output else size, 'sha256': None if f == output else sha, 'hash_scope': 'small file rehashed or existing fully verified model part index; inventory self hash omitted'})
+for f in Path('backend/storage/makedocs/campaign-preservation/docker-model-selection-20261129-resume03').glob('database-after*resume04.sql'):
+    rows.append({'path': str(f), 'category_relative_to_resume03': 'created', 'origin_resume04': 'new in resume04', 'resume04_action': 'created private ignored snapshot', 'purpose': 'private0600 PostgreSQL logical integrity snapshot, ignored by Git; contents never published', 'bytes': f.stat().st_size, 'sha256': hashlib.sha256(f.read_bytes()).hexdigest(), 'versionable': False})
+inspected = []
+for name, purpose in {
+    'compose.yaml': 'unchanged capacity, mounts and four-service architecture',
+    'docker/Dockerfile': 'unchanged existing Docker build',
+    'backend/db/schema.rb': 'unchanged schema hash',
+    'docs/.catalog.json': 'unchanged catalog and Httprobe registration',
+    'frontend/next.config.mjs': 'unchanged frontend resource configuration',
+    'backend/lib/documentation/project_structure.py': 'existing Python/native-language source producer',
+    'backend/lib/documentation/python_structure.py': 'existing AST facts and source preservation',
+    'agent/recovery/manifest.json': 'immutable base identity and knowledge source',
+    'agent/research/makedocs-reliability-20261127/checkpoint-22-type-evidence-and-roles.json': 'exact broader MakeDocs continuation',
+}.items():
+    if name not in tracked | untracked: inspected.append({'path': name, 'purpose': purpose})
+result = {'repository': 'engineering-library', 'recorded_at': datetime.datetime.now(datetime.timezone.utc).isoformat(), 'files': rows, 'inspected_only': inspected, 'deleted': [r for r in rows if r.get('category') == 'deleted'], 'new_versionable_over_40000000': [r for r in rows if r.get('category_relative_to_resume03') == 'created' and (r['bytes'] or 0) > 40000000], 'git_write_operations': 'Nenhum', 'other_repositories_modified': 'Nenhum', 'scope': 'Individual file paths; historical pre-existing changes separated from resume03 additions and current resume04 research. Large unchanged parts reuse verified index SHA, no claim of repeated full rehash.'}
+output.write_text(json.dumps(result, indent=2, ensure_ascii=False) + '\n')
+print(json.dumps({'inventory': str(output), 'files': len(rows), 'deleted': len(result['deleted']), 'new_oversized': len(result['new_versionable_over_40000000'])}))

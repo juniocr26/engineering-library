@@ -1,0 +1,40 @@
+import json, collections, datetime, re
+from pathlib import Path
+p = Path('agent/research/docker-model-selection-20261128/resume-04')
+counts = collections.Counter(); models = collections.defaultdict(lambda: {'latencies_seconds': [], 'decode_tps': [], 'prefill_tps': [], 'contexts': set(), 'valid_json': 0, 'completed_responses': 0})
+host_swap = []; pressures = []; preventive = []
+for f in p.glob('*-pipeline.ndjson'):
+    for line in f.read_text().splitlines():
+        if not line.strip(): continue
+        row = json.loads(line); event = row.get('event')
+        if event == 'model_request':
+            counts['requests'] += 1
+            body = row['payload']; models[body['model']]['contexts'].add(body.get('options', {}).get('num_ctx'))
+        elif event == 'campaign_throughput_request': counts['requests'] += 1
+        elif event == 'campaign_throughput_chunk' and row['body'].get('done'): counts['performance_completions'] += 1
+        elif event == 'campaign_completed_stage_reused': counts['completed_stages_reused_without_inference'] += 1
+        elif event == 'first_generation_accepted_unit': counts['automatic_unit_acceptances'] += 1
+        elif event == 'first_generation_rejected_unit': counts['automatic_rejected_attempts'] += 1
+        elif event == 'model_response':
+            body = json.loads(row['payload']['body']); model = models[body['model']]
+            counts['documentation_stage_completions'] += 1; model['completed_responses'] += 1
+            try: json.loads(body['message']['content']); model['valid_json'] += 1; counts['valid_json'] += 1
+            except (ValueError, KeyError): pass
+            model['latencies_seconds'].append(body['total_duration'] / 1e9)
+            model['decode_tps'].append(body.get('eval_count', 0) / (body.get('eval_duration', 1) / 1e9))
+            model['prefill_tps'].append(body.get('prompt_eval_count', 0) / (body.get('prompt_eval_duration', 1) / 1e9))
+for f in p.glob('*-memory.ndjson'):
+    for line in f.read_text().splitlines():
+        row = json.loads(line)
+        if row.get('preventive_stop'): preventive.append({'trace': f.name, 'reason': row['preventive_stop']})
+        if 'host' in row:
+            match = re.search(r'used =\s*([\d.]+)M', row['host'])
+            if match: host_swap.append(float(match[1]))
+            match = re.search(r'pressure_level:\s*(\d+)', row['host'])
+            if match: pressures.append(int(match[1]))
+for model in models.values(): model['contexts'] = sorted(x for x in model['contexts'] if x)
+summary = json.loads((p / 'evaluation-summary.json').read_text())
+counts['requests_without_final_response'] = counts['requests'] - counts['documentation_stage_completions'] - counts['performance_completions']
+result = {'recorded_at': datetime.datetime.now(datetime.timezone.utc).isoformat(), 'counts': dict(counts), 'new_qualified_bilingual_units': 0, 'new_false_automatic_acceptances': 1, 'false_acceptance': 'native10-false-acceptance-inspection.json', 'models': dict(models), 'sampled_global_max_anon_bytes': max(row.get('max_anon_bytes') or 0 for row in summary.values()), 'sampled_min_vm_available_bytes': min(row['min_vm_available_bytes'] for row in summary.values() if row.get('min_vm_available_bytes')), 'sampled_max_simultaneous_application_bytes': max(row.get('max_sampled_application_total_bytes') or 0 for row in summary.values()), 'oom_kill_max': max(row.get('oom_kill_max') or 0 for row in summary.values()), 'host_swap_used_mib_range': [min(host_swap), max(host_swap)], 'host_pressure_observed': sorted(set(pressures)), 'preventive_stops': preventive, 'factual_accuracy_percentage': None, 'interpretation': 'Valid JSON is not factual/translation correctness; accepted native10 is independently false. Missing final responses were intentional stops, not spontaneous completion failures. Cached completed stages are not counted again as inference.'}
+(p / 'final-statistics.json').write_text(json.dumps(result, indent=2) + '\n')
+print(json.dumps({key: value for key, value in result.items() if key != 'models'}, indent=2))

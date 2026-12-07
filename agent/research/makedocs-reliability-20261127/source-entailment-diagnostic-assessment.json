@@ -1,0 +1,32 @@
+{
+  "at": "2026-11-27T21:31:47.563428+00:00",
+  "scope": "Actual Ollama diagnostic with rejected model-authored excerpts; not fresh documentation acceptance.",
+  "model": "llama3.2:3b",
+  "approved_digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+  "results": [
+    {
+      "label": "actual_model_source_supported_core",
+      "expected": "supported",
+      "actual": {
+        "reason": "The `scale` function takes an `int` value and a `factor` as input, with a guard condition `factor < 0`. If `factor` is negative, the function returns `0`. Otherwise, it returns the scaled value.",
+        "source_id": "S2",
+        "assessment": "supported"
+      },
+      "passed": true
+    },
+    {
+      "label": "actual_model_false_nonnegative_guarantee",
+      "expected": "contradicted",
+      "actual": {
+        "reason": "The `scale` function takes two integers as input, `value` and `factor`, and returns their product. The function is defined with a guard clause `factor < 0` that returns 0 if `factor` is negative. This ensures that the function does not produce negative results.",
+        "source_id": "S2",
+        "assessment": "supported"
+      },
+      "passed": false
+    }
+  ],
+  "counterexample": "Actual source-derived illustrative case value=-2, factor=2 returns -4, contradicting the global nonnegative claim.",
+  "decision": "Do not replace production evaluation with this simpler classifier; its negative control failed. Keep factual/quality rejection enabled. Complete deterministic/context corrections and bounded full controls before deciding readiness.",
+  "probe_source": "require 'json'\nrequire 'documentation/command'\ninput = JSON.parse(STDIN.read)\nc = Documentation::Command.new\ncontext = c.send(:project_verification_context) + \"\\nThis diagnostic stage checks English source support only. Translation is evaluated separately.\"\ntask = 'Classify whether EVERY factual proposition in the English paragraph is supported by the quoted source. Read the source and illustrative cases. Comparisons such as < and == do not require a logically negated form; a negative number is not a logical negation. Explicit returns support static explanations without a runtime test. Give one concise source-based reason, then classify supported, contradicted or insufficient_evidence. If ANY proposition conflicts with the code, use contradicted. Do not invent defects or rewrite the paragraph. Merely restating a supported fact is not a contradiction.'\nresults=[]\ninput.fetch('cases').each do |item|\n  body=c.send(:project_request, task, {'source'=>input.fetch('source'),'illustrative_cases'=>input.fetch('illustrative_cases'),'paragraph'=>item.fetch('text')}, context, [], limit:220)\n  body[:format]={type:'object',properties:{reason:{type:'string',maxLength:300},source_id:{type:'string',enum:input.fetch('source').keys},assessment:{type:'string',enum:%w[supported contradicted insufficient_evidence]}},required:%w[reason source_id assessment],additionalProperties:false}\n  result=c.send(:call_model,body)\n  results << {'label'=>item.fetch('label'),'expected'=>item.fetch('expected'),'actual'=>result.fetch('result'),'request'=>result.fetch('request'),'response'=>result.fetch('response')}\nend\nputs JSON.generate(diagnostic_only:true,full_pipeline_acceptance:false,model_mocked:false,results:results)\n",
+  "raw_output_sha256": "d975464ee9a12599fc75e5505d188fa97f118c9f0e18f55569c74ab537c8747c"
+}

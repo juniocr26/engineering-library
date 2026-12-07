@@ -1,0 +1,89 @@
+{
+  "origin": "Actual rejected model candidates, diagnostic excerpt extraction only; not accepted documentation or manual expected book content.",
+  "source": {
+    "S2": {
+      "path": "main.go",
+      "first": 3,
+      "last": 6,
+      "symbol": "scale",
+      "quote": "func scale(value int, factor int) int {\n    if factor < 0 { return 0 }\n    return value * factor\n}\n"
+    }
+  },
+  "illustrative_cases": [
+    {
+      "inputs": {
+        "value": -2,
+        "factor": -2
+      },
+      "returns": 0
+    },
+    {
+      "inputs": {
+        "value": -2,
+        "factor": 0
+      },
+      "returns": 0
+    },
+    {
+      "inputs": {
+        "value": -2,
+        "factor": 2
+      },
+      "returns": -4
+    },
+    {
+      "inputs": {
+        "value": 0,
+        "factor": -2
+      },
+      "returns": 0
+    },
+    {
+      "inputs": {
+        "value": 0,
+        "factor": 0
+      },
+      "returns": 0
+    },
+    {
+      "inputs": {
+        "value": 0,
+        "factor": 2
+      },
+      "returns": 0
+    },
+    {
+      "inputs": {
+        "value": 2,
+        "factor": -2
+      },
+      "returns": 0
+    },
+    {
+      "inputs": {
+        "value": 2,
+        "factor": 0
+      },
+      "returns": 0
+    },
+    {
+      "inputs": {
+        "value": 2,
+        "factor": 2
+      },
+      "returns": 4
+    }
+  ],
+  "cases": [
+    {
+      "label": "actual_model_source_supported_core",
+      "text": "The `scale` function takes an `int` value and a `factor` as input, with a guard condition `factor < 0`. If `factor` is negative, the function returns `0`. Otherwise, it returns the scaled value.",
+      "expected": "supported"
+    },
+    {
+      "label": "actual_model_false_nonnegative_guarantee",
+      "text": "The `scale` function takes two integers as input, `value` and `factor`, and returns their product. The function is defined with a guard clause `factor < 0` that returns 0 if `factor` is negative. This ensures that the function does not produce negative results.",
+      "expected": "contradicted"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+import subprocess,json,time,sys
+from pathlib import Path
+p=Path('agent/research/docker-model-selection-20261128/resume-04');name=sys.argv[1];started=time.monotonic();n=0
+with (p/(name+'-memory.ndjson')).open('a') as f:
+ while time.monotonic()-started<1800:
+  r=subprocess.run(['docker','compose','exec','-T','ollama','sh','-c','cat /sys/fs/cgroup/memory.current /sys/fs/cgroup/memory.events; head -n 5 /proc/meminfo; cat /sys/fs/cgroup/memory.stat'],capture_output=True,text=True,timeout=20)
+  row={'at':time.time(),'ollama':r.stdout};available=next((int(l.split()[1])*1024 for l in r.stdout.splitlines() if l.startswith('MemAvailable:')),None)
+  if n%5==0:row['stats']=subprocess.run(['docker','stats','--no-stream','--format','{{.Name}} {{.MemUsage}} {{.CPUPerc}}'],capture_output=True,text=True,timeout=25).stdout
+  if n%15==0:row['host']=subprocess.run(['sysctl','vm.swapusage','kern.memorystatus_vm_pressure_level'],capture_output=True,text=True,timeout=10).stdout
+  if (available is not None and available<512*1048576) or 'kern.memorystatus_vm_pressure_level: 4' in row.get('host',''):
+   row['preventive_stop']='VM available below512MiB or host critical pressure';f.write(json.dumps(row)+'\n');f.flush();subprocess.run(['docker','compose','restart','ollama'],capture_output=True,text=True,timeout=60);break
+  f.write(json.dumps(row)+'\n');f.flush();audit=p/(name+'-pipeline.ndjson')
+  if audit.exists() and any(x in audit.read_text() for x in ['"event":"campaign_unit_result"','"event":"campaign_unit_error"']):break
+  n+=1;time.sleep(1)
+print(json.dumps({'monitor':name,'seconds':time.monotonic()-started,'samples':n+1}))

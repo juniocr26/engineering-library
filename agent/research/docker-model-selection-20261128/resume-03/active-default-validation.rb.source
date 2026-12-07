@@ -1,0 +1,22 @@
+require '/app/backend/lib/documentation/command'
+STDOUT.sync=true
+raise 'DOCS_MODEL override would invalidate default validation' if ENV.key?('DOCS_MODEL')
+c=Documentation::Command.new(ENV.to_h.merge('DOCS_AUDIT'=>'1'))
+def c.audit(event,payload);puts JSON.generate(event:event,payload:payload);end
+identity=c.approved_model_identity(c.model_recovery_lock)
+raise 'default differs from selected model' unless identity.fetch('model')==ENV.fetch('EXPECTED_ACTIVE_MODEL')
+puts JSON.generate(event:'campaign_active_default_identity',identity:identity,caller_version:Documentation::Command::VERSION,model_override:false,thread_override:ENV['DOCS_MODEL_THREADS'],implementation_hashes:%w[command.rb first_generation.rb project_authoring.rb].to_h{|name|[name,Digest::SHA256.file('/app/backend/lib/documentation/'+name).hexdigest]})
+path='backend/lib/documentation/command.rb';text=File.read('/app/'+path);first=text.lines.find_index{|line|line.include?('def fit_model_context(body)')}+1;last=first+10;quote=text.lines[first-1..last-1].join;files={path=>text}
+out,err,status=Open3.capture3('python3','/app/backend/lib/documentation/project_structure.py',stdin_data:JSON.generate(files));raise err unless status.success?
+c.instance_variable_set(:@project_structure,JSON.parse(out));c.instance_variable_set(:@active_project_identity,{'name'=>'Actual active default validation'})
+cards={'S1'=>{'path'=>path,'first'=>first,'last'=>last,'quote'=>quote,'sha256'=>c.digest(quote),'symbol'=>'fit_model_context','scope'=>'complete physical method window; no runtime execution certification'}}
+context=c.first_generation_context;topic=c.first_generation_layout(files)['topics'][1]
+puts JSON.generate(event:'campaign_source',cards:cards,source_hashes:files.transform_values{|s|c.digest(s)},scope:'existing normal source generation/translation/review, actual application default, production compatibility only')
+begin
+ feedback=['Explain the numerical calculation, rounding and clamping operations explicitly; identify the direction of each written result bound from the expression, separately from input validation. A generic valid-range description is insufficient.']
+ key='continuation03-active-default-'+c.digest(JSON.generate(identity))+'-'+Digest::SHA256.file('/app/backend/lib/documentation/first_generation.rb').hexdigest
+ result=c.first_generation_paragraph(topic,cards,files,context,key,2,feedback:feedback)
+ puts JSON.generate(event:'campaign_unit_result',result:result)
+rescue=>e
+ puts JSON.generate(event:'campaign_unit_error',error:e.message,trace:e.backtrace.first(4))
+end
